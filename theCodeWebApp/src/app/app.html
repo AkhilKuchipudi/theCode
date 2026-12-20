@@ -1,4 +1,16 @@
-<app-navbar />
+@if (!hideChrome()) {
+  <app-navbar />
+}
+
 <router-outlet />
-<app-footer />
-<app-project-modal />
+
+@if (!hideChrome()) {
+  <app-footer />
+  <app-project-modal />
+}
+
+@if (!state.isOnline() && !state.offlineDismissed()) {
+  <div class="offline-overlay" role="dialog" aria-modal="true" aria-label="No network connection">
+    <app-offline-page [dismissible]="true" (dismissed)="state.dismissOfflineOverlay()" />
+  </div>
+}

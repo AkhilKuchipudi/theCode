@@ -83,7 +83,7 @@ import { WavyWordmarkComponent } from '../../components/wavy-wordmark/wavy-wordm
       <section class="split-grid">
         <div class="split-zone">
           <span class="kicker">PORTFOLIO</span>
-          <h2 class="split-heading">Explore Production, Undergoing &amp; Built work.</h2>
+          <h2 class="split-heading">Explore Production, In Process &amp; Working apps.</h2>
           <p class="split-copy">
             See every web platform, mobile app, and SaaS utility operating under <app-wavy-wordmark size="inline" />.
           </p>

@@ -36,7 +36,7 @@ import { WavyWordmarkComponent } from '../../components/wavy-wordmark/wavy-wordm
               </div>
               <p class="stack-summary">{{ service.summary }}</p>
 
-              <ul style="margin: 0 0 1.25rem; padding-left: 1.15rem; color: var(--ink-secondary); font-size: 0.85rem; line-height: 1.7;">
+              <ul class="card-list">
                 @for (item of service.deliverables; track item) {
                   <li>{{ item }}</li>
                 }

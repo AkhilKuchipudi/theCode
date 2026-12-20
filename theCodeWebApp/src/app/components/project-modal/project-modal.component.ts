@@ -26,16 +26,19 @@ import { PlatformStateService } from '../../services/platform-state.service';
               <img [src]="project.icon" [alt]="project.name" class="modal-icon-lg" />
             </span>
             <div>
-              <div style="display:flex; gap:0.45rem; align-items:center; margin-bottom:0.25rem;">
+              <div style="display:flex; gap:0.45rem; align-items:center; flex-wrap:wrap; margin-bottom:0.25rem;">
                 <span class="kicker" style="margin:0;">{{ project.kind }}</span>
                 <span
                   class="stage-pill"
                   [class.stage-pill--production]="project.stage === 'Production'"
-                  [class.stage-pill--undergoing]="project.stage === 'Undergoing'"
-                  [class.stage-pill--built]="project.stage === 'Built'"
+                  [class.stage-pill--in-process]="project.stage === 'In Process'"
+                  [class.stage-pill--working]="project.stage === 'Working'"
                 >
                   {{ project.stage }}
                 </span>
+                @if (project.isLive) {
+                  <span class="live-pill"><span class="live-pill-dot"></span>Live</span>
+                }
               </div>
               <h3 class="modal-title" style="margin:0;">{{ project.name }}</h3>
             </div>

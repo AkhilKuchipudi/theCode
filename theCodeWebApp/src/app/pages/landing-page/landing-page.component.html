@@ -6,7 +6,7 @@
     <div class="container hero-content">
       <div class="hero-eyebrow">
         <span class="eyebrow-dot"></span>
-        <span>Parent Software Studio &bull; Open Client Engineering</span>
+        <span>Open for Client Projects</span>
       </div>
 
       <h1 class="hero-title">
@@ -15,7 +15,7 @@
 
       <p class="hero-subtitle">
         <app-wavy-wordmark size="inline" /> operates {{ totalCount }} apps across
-        production, active iteration, and completed builds&mdash;and partners with teams to engineer custom software.
+        Production, In Process, and Working stages&mdash;and partners with teams to engineer custom software.
       </p>
 
       <div class="hero-ctas">
@@ -55,6 +55,7 @@
               <div class="orbit-ring-a"></div>
               <div class="orbit-ring-b"></div>
               <div class="orbit-center-logo">
+                <img src="favicon.svg" alt="theCode" class="orbit-center-img" />
               </div>
             </div>
 
@@ -63,13 +64,13 @@
                 <span class="lc-val">{{ productionCount }}</span>
                 <span class="lc-lbl">Production</span>
               </a>
-              <a routerLink="/products" [queryParams]="{ stage: 'Undergoing' }" class="lc-tile">
-                <span class="lc-val">{{ undergoingCount }}</span>
-                <span class="lc-lbl">Undergoing</span>
+              <a routerLink="/products" [queryParams]="{ stage: 'In Process' }" class="lc-tile">
+                <span class="lc-val">{{ inProcessCount }}</span>
+                <span class="lc-lbl">In Process</span>
               </a>
-              <a routerLink="/products" [queryParams]="{ stage: 'Built' }" class="lc-tile">
-                <span class="lc-val">{{ builtCount }}</span>
-                <span class="lc-lbl">Built</span>
+              <a routerLink="/products" [queryParams]="{ stage: 'Working' }" class="lc-tile">
+                <span class="lc-val">{{ workingCount }}</span>
+                <span class="lc-lbl">Working</span>
               </a>
             </div>
           </div>
@@ -96,7 +97,9 @@
                 </span>
                 <span>
                   <div class="kinetic-proj-name">{{ item.name }}</div>
-                  <div class="kinetic-proj-stage">{{ item.stage }} &bull; {{ item.kind }}</div>
+                  <div class="kinetic-proj-stage">
+                    {{ item.isLive ? 'Live' : item.stage }} &bull; {{ item.kind }}
+                  </div>
                 </span>
               </button>
               }
@@ -133,27 +136,26 @@
       <div class="orbit-belt-viewport" aria-label="Apps under theCode">
         <div class="orbit-belt-track">
           @for (pass of beltPasses; track pass) {
-            <div class="orbit-belt-group" [attr.aria-hidden]="pass === 'b' ? 'true' : null">
-              @for (app of orbitProjects; track app.id; let idx = $index) {
-                @let tileKey = pass + '-' + app.id;
-                <div class="orbit-slot" [style.--idx]="idx">
-                  <button
-                    type="button"
-                    class="orbit-tile"
-                    [class.is-blasting]="blastingKey() === tileKey"
-                    (mouseenter)="hoveredOrbitKey.set(tileKey)"
-                    (mouseleave)="hoveredOrbitKey.set(null)"
-                    (click)="onOrbitClick($event, app, tileKey)"
-                    [attr.aria-label]="app.name"
-                  >
-                    <img [src]="app.icon" [alt]="app.name" class="orbit-img" />
-                    @if (hoveredOrbitKey() === tileKey) {
-                      <span class="orbit-tooltip">{{ app.name }}</span>
-                    }
-                  </button>
-                </div>
-              }
-            </div>
+          <div class="orbit-belt-group" [attr.aria-hidden]="pass === 'b' ? 'true' : null">
+            @for (app of orbitProjects; track app.id; let idx = $index) {
+              <div class="orbit-slot" [style.--idx]="idx">
+                <button
+                  type="button"
+                  class="orbit-tile"
+                  [class.is-blasting]="blastingKey() === orbitKey(pass, app.id)"
+                  (mouseenter)="hoveredOrbitKey.set(orbitKey(pass, app.id))"
+                  (mouseleave)="hoveredOrbitKey.set(null)"
+                  (click)="onOrbitClick($event, app, orbitKey(pass, app.id))"
+                  [attr.aria-label]="app.name"
+                >
+                  <img [src]="app.icon" [alt]="app.name" class="orbit-img" />
+                  @if (hoveredOrbitKey() === orbitKey(pass, app.id)) {
+                    <span class="orbit-tooltip">{{ app.name }}</span>
+                  }
+                </button>
+              </div>
+            }
+          </div>
           }
         </div>
       </div>
@@ -188,13 +190,13 @@
   </div>
 </section>
 
-<!-- Demo Preview: Portfolio by Production / Undergoing / Built -->
+<!-- Demo Preview: Portfolio by Production / In Process / Working -->
 <section class="section-block reveal">
   <div class="container">
     <div class="section-head">
       <div>
         <span class="kicker">OUR PRODUCTS</span>
-        <h2 class="section-title">Production, undergoing &amp; built</h2>
+        <h2 class="section-title">Production, in process &amp; working</h2>
       </div>
 
       <div class="filter-bar">
@@ -215,10 +217,13 @@
             <img [src]="project.icon" [alt]="project.name" />
           </div>
           <div class="work-badges">
+            @if (project.isLive) {
+            <span class="live-pill"><span class="live-pill-dot"></span>Live</span>
+            }
             <span class="dir-kind">{{ project.kind }}</span>
             <span class="stage-pill" [class.stage-pill--production]="project.stage === 'Production'"
-              [class.stage-pill--undergoing]="project.stage === 'Undergoing'"
-              [class.stage-pill--built]="project.stage === 'Built'">
+              [class.stage-pill--in-process]="project.stage === 'In Process'"
+              [class.stage-pill--working]="project.stage === 'Working'">
               {{ project.stage }}
             </span>
           </div>

@@ -45,8 +45,8 @@ export class LandingPageComponent implements OnInit, AfterViewInit, OnDestroy {
   // Lifecycle Counts
   readonly totalCount = PROJECTS.length;
   readonly productionCount = PROJECTS.filter((p) => p.stage === 'Production').length;
-  readonly undergoingCount = PROJECTS.filter((p) => p.stage === 'Undergoing').length;
-  readonly builtCount = PROJECTS.filter((p) => p.stage === 'Built').length;
+  readonly inProcessCount = PROJECTS.filter((p) => p.stage === 'In Process').length;
+  readonly workingCount = PROJECTS.filter((p) => p.stage === 'Working').length;
 
   // App Icon Wavy Conveyor Belt & Demo Strengths
   readonly orbitProjects = ORBIT_IDS.map((id) => this.state.getProject(id));
@@ -55,13 +55,13 @@ export class LandingPageComponent implements OnInit, AfterViewInit, OnDestroy {
   readonly blastingKey = signal<string | null>(null);
   readonly techStrengths = TECH_STRENGTHS;
 
-  // Demo Work Filter by Stage
-  readonly demoStages: ('Featured' | ProjectStage)[] = ['Featured', 'Production', 'Undergoing', 'Built'];
+  // Demo Work Filter by Stage (Priority order preserved from PROJECTS)
+  readonly demoStages: ('Featured' | ProjectStage)[] = ['Featured', 'Production', 'In Process', 'Working'];
   readonly selectedStage = signal<'Featured' | ProjectStage>('Featured');
   readonly demoProjects = computed(() => {
     const s = this.selectedStage();
-    if (s === 'Featured') return PROJECTS.filter((p) => p.featured).slice(0, 3);
-    return PROJECTS.filter((p) => p.stage === s).slice(0, 3);
+    if (s === 'Featured') return PROJECTS.filter((p) => p.featured).slice(0, 6);
+    return PROJECTS.filter((p) => p.stage === s).slice(0, 6);
   });
 
   private revealObserver: IntersectionObserver | null = null;
@@ -112,6 +112,10 @@ export class LandingPageComponent implements OnInit, AfterViewInit, OnDestroy {
   resetHeroCardTilt(): void {
     this.cardTiltX.set(0);
     this.cardTiltY.set(0);
+  }
+
+  orbitKey(pass: 'a' | 'b', id: string): string {
+    return `${pass}-${id}`;
   }
 
   togglePlayback(): void {
