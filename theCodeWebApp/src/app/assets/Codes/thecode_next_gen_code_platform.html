@@ -1,0 +1,928 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>theCode — Build faster with the next-gen code platform</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'Roboto', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              dark: '#050507',
+              surface: '#F4F5F7',
+              ink: '#111113',
+              muted: '#5F6368',
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #FFFFFF;
+      color: #111113;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Full-page fixed light-mode particle canvas */
+    #main-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* Dark download section canvas */
+    #dark-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* Ensure content sits cleanly above canvas */
+    .content-layer {
+      position: relative;
+      z-index: 10;
+    }
+
+    /* Crisp pill button hover polish */
+    .pill-btn {
+      transition: transform 0.2s cubic-bezier(0.2, 0.8, 0.2, 1),
+                  box-shadow 0.2s cubic-bezier(0.2, 0.8, 0.2, 1),
+                  background-color 0.2s ease,
+                  border-color 0.2s ease;
+    }
+    .pill-btn:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.08);
+    }
+    .pill-btn:active {
+      transform: translateY(0);
+    }
+
+    /* Custom checkbox styling */
+    .custom-checkbox {
+      accent-color: #111113;
+    }
+
+    /* Hide scrollbar for clean blog horizontal scroll on small screens */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    /* Subtle fade-in reveal */
+    .reveal {
+      opacity: 0;
+      transform: translateY(18px);
+      transition: opacity 0.7s cubic-bezier(0.2, 0.8, 0.2, 1),
+                  transform 0.7s cubic-bezier(0.2, 0.8, 0.2, 1);
+    }
+    .reveal.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  </style>
+</head>
+<body class="selection:bg-indigo-100 selection:text-indigo-900">
+
+  <!-- Interactive Full-Page Background Canvas (Light Mode) -->
+  <canvas id="main-canvas" aria-hidden="true"></canvas>
+
+  <!-- Toast / Message Box (No alert()) -->
+  <div id="toast" class="fixed bottom-6 right-6 z-50 hidden transform transition-all duration-300 translate-y-4 opacity-0">
+    <div class="bg-[#111113] text-white text-sm font-medium px-5 py-3 rounded-full shadow-xl flex items-center gap-2.5 border border-white/10">
+      <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+      <span id="toast-message">Notification</span>
+    </div>
+  </div>
+
+  <!-- 1. STICKY TOP NAVIGATION BAR -->
+  <header class="sticky top-0 z-40 bg-white/80 backdrop-blur-md border-b border-black/[0.04]">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
+      <!-- Left: Logo + Wordmark -->
+      <a href="#top" class="flex items-center gap-2.5 group shrink-0">
+        <!-- Minimalist geometric logo mark -->
+        <svg class="w-7 h-7 transition-transform duration-300 group-hover:scale-105" viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M14 2L25 22H19.5L14 11.8L8.5 22H3L14 2Z" fill="#111113"/>
+          <path d="M14 15.5L17.5 22H10.5L14 15.5Z" fill="#3B82F6"/>
+        </svg>
+        <span class="text-[17px] font-semibold tracking-tight text-[#111113]">theCode</span>
+      </a>
+
+      <!-- Center: Nav Links (Desktop) -->
+      <nav class="hidden md:flex items-center gap-7 text-[14px] font-medium text-[#5F6368]">
+        <a href="#features" class="hover:text-[#111113] transition-colors flex items-center gap-1">Products</a>
+        <a href="#features" class="hover:text-[#111113] transition-colors flex items-center gap-1">Use cases</a>
+        <a href="#newsletter" class="hover:text-[#111113] transition-colors">Pricing</a>
+        <a href="#features" class="hover:text-[#111113] transition-colors">Enterprise</a>
+        <a href="#blogs" class="hover:text-[#111113] transition-colors">Resources</a>
+      </nav>
+
+      <!-- Right: Actions -->
+      <div class="flex items-center gap-3 shrink-0">
+        <a href="#download" class="hidden sm:inline-flex items-center gap-1 text-[14px] font-medium text-[#111113] hover:text-blue-600 transition-colors px-2 py-1">
+          Open web app
+          <svg class="w-3.5 h-3.5" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8">
+            <path d="M4.5 11.5L11.5 4.5M11.5 4.5H6M11.5 4.5V10" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </a>
+        <a href="#download" class="pill-btn inline-flex items-center gap-2 bg-[#111113] text-white text-[13px] sm:text-[14px] font-medium px-4 sm:px-5 py-2 rounded-full hover:bg-black">
+          <span>Download</span>
+          <svg class="w-3.5 h-3.5" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8">
+            <path d="M8 2.5V10.5M8 10.5L5 7.5M8 10.5L11 7.5M3 13H13" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </a>
+        <button id="lang-btn" type="button" class="hidden lg:inline-flex items-center gap-1 text-[13px] font-medium text-[#5F6368] hover:text-[#111113] px-2 py-1 rounded-full transition-colors">
+          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+            <circle cx="12" cy="12" r="9"/>
+            <path d="M3 12h18M12 3a15 15 0 010 18M12 3a15 15 0 000 18"/>
+          </svg>
+          <span>EN</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Announcement Pill Bar -->
+    <div id="announcement-bar" class="border-t border-black/[0.03] bg-white/60">
+      <div class="max-w-7xl mx-auto px-4 py-2 flex items-center justify-center relative">
+        <a href="#blogs" class="inline-flex items-center gap-2 text-[12px] sm:text-[13px] text-[#3C4043] hover:text-[#111113] transition-colors group">
+          <span class="inline-flex items-center gap-1 bg-[#111113] text-white text-[10px] font-semibold tracking-wider uppercase px-2 py-0.5 rounded-full">
+            <span class="w-1 h-1 rounded-full bg-blue-400"></span> NEW
+          </span>
+          <span class="truncate max-w-[230px] sm:max-w-none font-medium">theCode 4 Engine &amp; Orchestrator now live</span>
+          <span class="hidden sm:inline text-[#5F6368] group-hover:text-[#111113] transition-transform group-hover:translate-x-0.5">Read post &rarr;</span>
+        </a>
+        <button id="close-announcement" aria-label="Dismiss announcement" class="absolute right-4 text-[#5F6368] hover:text-[#111113] p-1">
+          <svg class="w-3.5 h-3.5" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8">
+            <path d="M4 4l8 8M12 4l-8 8" stroke-linecap="round"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="top" class="content-layer">
+
+    <!-- 2. HERO SECTION -->
+    <section id="hero" class="relative min-h-[84vh] flex flex-col items-center justify-center px-4 sm:px-6 pt-12 pb-20 text-center">
+      <!-- Subtle Brand Lockup -->
+      <div class="inline-flex items-center gap-2 mb-6 reveal visible">
+        <svg class="w-6 h-6" viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M14 2L25 22H19.5L14 11.8L8.5 22H3L14 2Z" fill="#111113"/>
+          <path d="M14 15.5L17.5 22H10.5L14 15.5Z" fill="#4F46E5"/>
+        </svg>
+        <span class="text-xl sm:text-2xl font-semibold tracking-tight text-[#111113]">theCode</span>
+      </div>
+
+      <!-- Massive Bold Headline -->
+      <h1 class="max-w-4xl text-4xl sm:text-6xl lg:text-[76px] font-medium tracking-[-0.035em] leading-[1.06] text-[#111113] mb-9 reveal visible">
+        Build faster with the<br class="hidden sm:block" /> next-gen code platform
+      </h1>
+
+      <!-- Hero CTAs -->
+      <div class="flex flex-wrap items-center justify-center gap-3 sm:gap-4 mb-10 reveal visible">
+        <a href="#download" class="pill-btn inline-flex items-center justify-center px-7 py-3.5 rounded-full bg-white/90 backdrop-blur border border-black/10 text-[#111113] text-[15px] font-medium hover:border-black/25">
+          Open web app
+        </a>
+        <a href="#download" class="pill-btn inline-flex items-center justify-center gap-2.5 px-7 py-3.5 rounded-full bg-[#111113] text-white text-[15px] font-medium hover:bg-black">
+          <span>Download</span>
+          <svg class="w-4 h-4" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8">
+            <path d="M8 2.5V10.5M8 10.5L5 7.5M8 10.5L11 7.5M3 13H13" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </a>
+      </div>
+
+      <!-- Subtle Enterprise Pill Bar Underneath -->
+      <a href="#features" class="pill-btn inline-flex items-center gap-3 px-4 sm:px-5 py-2.5 rounded-full bg-white/85 backdrop-blur border border-black/[0.07] text-[13px] sm:text-[14px] text-[#5F6368] hover:text-[#111113] reveal visible">
+        <span class="flex -space-x-1.5">
+          <span class="w-5 h-5 rounded-full bg-blue-100 border border-white flex items-center justify-center text-[10px] font-bold text-blue-600">T</span>
+          <span class="w-5 h-5 rounded-full bg-indigo-100 border border-white flex items-center justify-center text-[10px] font-bold text-indigo-600">C</span>
+        </span>
+        <span>Existing teams &amp; <strong class="font-medium text-[#111113]">Enterprise</strong> users, get started with theCode</span>
+        <span class="text-[#111113] font-medium">&rarr;</span>
+      </a>
+    </section>
+
+    <!-- 3. SPLIT FEATURE SECTION (Particles morph into { } and Concentric Rings) -->
+    <section id="features" class="relative min-h-[78vh] flex items-center py-24 sm:py-32 px-4 sm:px-6 lg:px-8">
+      <div class="max-w-7xl mx-auto w-full grid grid-cols-1 md:grid-cols-2 gap-16 md:gap-8">
+        
+        <!-- Left Column: For developers (framed by { } particle shape) -->
+        <div id="zone-dev" class="flex flex-col items-center justify-center text-center py-16 sm:py-24 px-6 rounded-3xl transition-colors duration-300 cursor-default reveal">
+          <p class="text-[13px] font-medium tracking-wide text-[#5F6368] mb-3">Available at no charge</p>
+          <h2 class="text-3xl sm:text-4xl lg:text-[42px] font-medium tracking-[-0.025em] leading-[1.15] text-[#111113] mb-8">
+            For developers<br />
+            <span class="text-[#3C4043]">Achieve new heights</span>
+          </h2>
+          <a href="#download" class="pill-btn inline-flex items-center justify-center px-7 py-3 rounded-full bg-[#111113] text-white text-[14px] font-medium hover:bg-black">
+            Download
+          </a>
+        </div>
+
+        <!-- Right Column: For organizations (framed by concentric rings particle shape) -->
+        <div id="zone-org" class="flex flex-col items-center justify-center text-center py-16 sm:py-24 px-6 rounded-3xl transition-colors duration-300 cursor-default reveal">
+          <p class="text-[13px] font-medium tracking-wide text-[#5F6368] mb-3">Now available</p>
+          <h2 class="text-3xl sm:text-4xl lg:text-[42px] font-medium tracking-[-0.025em] leading-[1.15] text-[#111113] mb-8">
+            For organizations<br />
+            <span class="text-[#3C4043]">Level up your entire team</span>
+          </h2>
+          <a href="#newsletter" class="pill-btn inline-flex items-center justify-center px-7 py-3 rounded-full bg-[#F4F5F7] text-[#111113] text-[14px] font-medium hover:bg-[#E8EAED]">
+            Read more
+          </a>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- 4. LATEST BLOGS SECTION -->
+    <section id="blogs" class="py-20 sm:py-28 px-4 sm:px-6 lg:px-8">
+      <div class="max-w-7xl mx-auto">
+        <!-- Header -->
+        <div class="flex items-center justify-between mb-10 reveal">
+          <h2 class="text-3xl sm:text-[38px] font-medium tracking-[-0.025em] text-[#111113]">Latest blogs</h2>
+          <a href="#blogs" class="pill-btn inline-flex items-center px-5 py-2.5 rounded-full bg-white border border-black/10 text-[13px] font-medium text-[#111113] hover:border-black/25">
+            View blog
+          </a>
+        </div>
+
+        <!-- 4-Card Grid -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 reveal">
+          <!-- Card 1 -->
+          <article class="group flex flex-col">
+            <div class="aspect-square rounded-2xl overflow-hidden mb-5 bg-gradient-to-br from-[#0A2540] via-[#1D4ED8] to-[#38BDF8] flex items-center justify-center p-8 relative">
+              <div class="absolute inset-0 opacity-20" style="background-image: radial-gradient(#ffffff 1px, transparent 1px); background-size: 16px 16px;"></div>
+              <p class="relative text-white text-2xl font-medium tracking-tight leading-snug text-center group-hover:scale-105 transition-transform duration-300">
+                Accelerating<br />Distributed<br />Builds
+              </p>
+            </div>
+            <h3 class="text-[19px] font-medium tracking-tight leading-snug text-[#111113] mb-3 group-hover:text-blue-600 transition-colors">
+              Accelerating code synthesis engines with theCode 4
+            </h3>
+            <p class="text-[12px] text-[#5F6368] mb-3">Dec 15, 2026 &nbsp;&middot;&nbsp; Engineering &nbsp;&middot;&nbsp; Deep dives</p>
+            <a href="#blogs" class="mt-auto inline-flex items-center gap-1 text-[13px] font-medium text-[#111113] hover:text-blue-600">
+              Read blog <span class="transition-transform group-hover:translate-x-1">&rsaquo;</span>
+            </a>
+          </article>
+
+          <!-- Card 2 -->
+          <article class="group flex flex-col">
+            <div class="aspect-square rounded-2xl overflow-hidden mb-5 bg-[#F4F6FB] border border-black/[0.04] flex items-center justify-center p-6 relative">
+              <svg class="w-full h-full text-blue-600/80 group-hover:scale-105 transition-transform duration-300" viewBox="0 0 200 200" fill="none">
+                <rect x="20" y="20" width="160" height="160" rx="12" stroke="currentColor" stroke-width="0.75" stroke-dasharray="4 4"/>
+                <path d="M50 140C70 80 110 160 150 60" stroke="#2563EB" stroke-width="4" stroke-linecap="round"/>
+                <path d="M60 60C90 120 120 60 145 135" stroke="#6366F1" stroke-width="3" stroke-linecap="round" opacity="0.75"/>
+                <circle cx="100" cy="100" r="32" stroke="#1D4ED8" stroke-width="1.5" stroke-dasharray="3 5"/>
+              </svg>
+            </div>
+            <h3 class="text-[19px] font-medium tracking-tight leading-snug text-[#111113] mb-3 group-hover:text-blue-600 transition-colors">
+              Exploring AST sequence graphs across monorepos
+            </h3>
+            <p class="text-[12px] text-[#5F6368] mb-3">Dec 12, 2026 &nbsp;&middot;&nbsp; Research &nbsp;&middot;&nbsp; Architecture</p>
+            <a href="#blogs" class="mt-auto inline-flex items-center gap-1 text-[13px] font-medium text-[#111113] hover:text-blue-600">
+              Read blog <span class="transition-transform group-hover:translate-x-1">&rsaquo;</span>
+            </a>
+          </article>
+
+          <!-- Card 3 -->
+          <article class="group flex flex-col">
+            <div class="aspect-square rounded-2xl overflow-hidden mb-5 bg-[#FFFFFF] border border-black/[0.06] flex items-center justify-center p-6">
+              <svg class="w-4/5 h-4/5 group-hover:rotate-12 transition-transform duration-500" viewBox="0 0 200 200" fill="none">
+                <circle cx="100" cy="100" r="68" stroke="#1D4ED8" stroke-width="18" stroke-dasharray="6 8"/>
+                <circle cx="100" cy="100" r="46" stroke="#60A5FA" stroke-width="6" stroke-dasharray="3 5"/>
+                <circle cx="100" cy="100" r="18" fill="#1E40AF" opacity="0.15"/>
+              </svg>
+            </div>
+            <h3 class="text-[19px] font-medium tracking-tight leading-snug text-[#111113] mb-3 group-hover:text-blue-600 transition-colors">
+              theCode Orchestrator extends multi-agent debugging
+            </h3>
+            <p class="text-[12px] text-[#5F6368] mb-3">Dec 10, 2026 &nbsp;&middot;&nbsp; Platform &nbsp;&middot;&nbsp; Deep dives</p>
+            <a href="#blogs" class="mt-auto inline-flex items-center gap-1 text-[13px] font-medium text-[#111113] hover:text-blue-600">
+              Read blog <span class="transition-transform group-hover:translate-x-1">&rsaquo;</span>
+            </a>
+          </article>
+
+          <!-- Card 4 -->
+          <article class="group flex flex-col">
+            <div class="aspect-square rounded-2xl overflow-hidden mb-5 bg-gradient-to-br from-[#020617] via-[#0F172A] to-[#1E3A8A] flex items-center justify-center p-6 relative">
+              <div class="w-20 h-20 rounded-full bg-blue-500/30 blur-2xl absolute"></div>
+              <div class="relative flex items-center gap-2 text-white font-medium text-xl tracking-tight group-hover:scale-105 transition-transform duration-300">
+                <svg class="w-5 h-5 text-sky-400" viewBox="0 0 24 24" fill="currentColor">
+                  <path d="M12 2L14.8 9.2L22 12L14.8 14.8L12 22L9.2 14.8L2 12L9.2 9.2L12 2Z"/>
+                </svg>
+                <span>theCode CLI 3</span>
+              </div>
+            </div>
+            <h3 class="text-[19px] font-medium tracking-tight leading-snug text-[#111113] mb-3 group-hover:text-blue-600 transition-colors">
+              Introducing CLI 3 with instant cloud sandboxes
+            </h3>
+            <p class="text-[12px] text-[#5F6368] mb-3">Dec 08, 2026 &nbsp;&middot;&nbsp; Release &nbsp;&middot;&nbsp; Tools</p>
+            <a href="#blogs" class="mt-auto inline-flex items-center gap-1 text-[13px] font-medium text-[#111113] hover:text-blue-600">
+              Read blog <span class="transition-transform group-hover:translate-x-1">&rsaquo;</span>
+            </a>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. STAY IN SYNC NEWSLETTER CARD -->
+    <section id="newsletter" class="py-16 sm:py-24 px-4 sm:px-6 lg:px-8">
+      <div class="max-w-6xl mx-auto bg-[#F4F5F7] rounded-[32px] px-6 py-16 sm:px-12 sm:py-20 text-center reveal">
+        <h2 class="text-3xl sm:text-[42px] font-medium tracking-[-0.03em] text-[#111113] mb-3">
+          Stay in sync with theCode
+        </h2>
+        <p class="text-[15px] text-[#5F6368] mb-8">
+          Get the latest product updates, releases, and feature drops.
+        </p>
+
+        <!-- Selectable Filter Pills -->
+        <div class="flex flex-wrap items-center justify-center gap-2 sm:gap-2.5 mb-8" id="filter-pills">
+          <button type="button" data-active="true" class="filter-pill px-4 py-2 rounded-full text-[13px] font-medium bg-[#111113] text-white border border-[#111113] transition-all">
+            &#10003; All updates
+          </button>
+          <button type="button" data-active="false" class="filter-pill px-4 py-2 rounded-full text-[13px] font-medium bg-white text-[#3C4043] border border-black/[0.06] hover:border-black/20 transition-all">
+            theCode App
+          </button>
+          <button type="button" data-active="false" class="filter-pill px-4 py-2 rounded-full text-[13px] font-medium bg-white text-[#3C4043] border border-black/[0.06] hover:border-black/20 transition-all">
+            theCode CLI
+          </button>
+          <button type="button" data-active="false" class="filter-pill px-4 py-2 rounded-full text-[13px] font-medium bg-white text-[#3C4043] border border-black/[0.06] hover:border-black/20 transition-all">
+            IDE extensions
+          </button>
+          <button type="button" data-active="false" class="filter-pill px-4 py-2 rounded-full text-[13px] font-medium bg-white text-[#3C4043] border border-black/[0.06] hover:border-black/20 transition-all">
+            SDK
+          </button>
+        </div>
+
+        <!-- Email Input + Subscribe -->
+        <form id="newsletter-form" class="max-w-xl mx-auto">
+          <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 bg-white p-1.5 rounded-3xl sm:rounded-full border border-black/[0.06] shadow-sm focus-within:border-black/25 transition-colors">
+            <input
+              id="newsletter-email"
+              type="email"
+              required
+              placeholder="Enter your email address"
+              class="flex-1 bg-transparent px-5 py-2.5 text-[14px] text-[#111113] placeholder:text-[#80868B] focus:outline-none"
+            />
+            <button type="submit" class="pill-btn px-7 py-2.5 rounded-full bg-[#111113] text-white text-[14px] font-medium hover:bg-black shrink-0">
+              Subscribe
+            </button>
+          </div>
+
+          <label class="inline-flex items-center justify-center gap-2 mt-5 text-[12px] text-[#5F6368] cursor-pointer">
+            <input id="newsletter-terms" type="checkbox" required class="custom-checkbox w-3.5 h-3.5 rounded" />
+            <span>I accept theCode's <a href="#footer" class="underline hover:text-[#111113]">Terms</a> and <a href="#footer" class="underline hover:text-[#111113]">Privacy Policy</a>. Unsubscribe anytime.</span>
+          </label>
+        </form>
+      </div>
+    </section>
+
+    <!-- 6. DARK DOWNLOAD SECTION (Dedicated glowing radial vortex canvas) -->
+    <section id="download" class="relative overflow-hidden bg-[#050507] text-white min-h-[72vh] flex items-center py-28 px-4 sm:px-6 lg:px-8">
+      <!-- Dark-mode particle vortex canvas -->
+      <canvas id="dark-canvas" aria-hidden="true"></canvas>
+
+      <div class="relative z-10 max-w-7xl mx-auto w-full">
+        <div class="max-w-xl reveal">
+          <h2 class="text-5xl sm:text-6xl lg:text-[72px] font-medium tracking-[-0.035em] leading-[1.05] mb-10 flex flex-wrap items-center">
+            <span>Download<br />theCode</span>
+            <span class="inline-block w-[3px] h-12 sm:h-16 bg-blue-500 ml-3 animate-pulse rounded-full align-middle"></span>
+          </h2>
+
+          <div class="flex flex-wrap items-center gap-3.5">
+            <button type="button" onclick="showToast('Starting download: theCode Installer (x64)')" class="pill-btn px-7 py-3.5 rounded-full bg-white text-[#050507] text-[15px] font-medium hover:bg-gray-100">
+              Download for x64
+            </button>
+            <button type="button" onclick="showToast('Starting download: theCode Installer (ARM64)')" class="pill-btn px-7 py-3.5 rounded-full bg-white/10 text-white border border-white/20 text-[15px] font-medium hover:bg-white/15 backdrop-blur-sm">
+              Download for ARM64
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- 7. MINIMAL FOOTER -->
+  <footer id="footer" class="relative z-10 bg-white border-t border-black/[0.06] py-16 px-4 sm:px-6 lg:px-8">
+    <div class="max-w-7xl mx-auto">
+      <div class="grid grid-cols-2 md:grid-cols-5 gap-10 pb-14">
+        <div class="col-span-2">
+          <a href="#top" class="inline-flex items-center gap-2.5 mb-4">
+            <svg class="w-6 h-6" viewBox="0 0 28 28" fill="none">
+              <path d="M14 2L25 22H19.5L14 11.8L8.5 22H3L14 2Z" fill="#111113"/>
+              <path d="M14 15.5L17.5 22H10.5L14 15.5Z" fill="#3B82F6"/>
+            </svg>
+            <span class="text-[18px] font-semibold tracking-tight text-[#111113]">theCode</span>
+          </a>
+          <p class="text-[14px] text-[#5F6368] max-w-xs leading-relaxed">
+            The minimalist, high-velocity developer platform engineered for modern teams and autonomous workflows.
+          </p>
+        </div>
+
+        <div>
+          <h4 class="text-[13px] font-semibold text-[#111113] mb-4">Product</h4>
+          <ul class="space-y-2.5 text-[13px] text-[#5F6368]">
+            <li><a href="#download" class="hover:text-[#111113] transition-colors">Download</a></li>
+            <li><a href="#features" class="hover:text-[#111113] transition-colors">theCode App</a></li>
+            <li><a href="#features" class="hover:text-[#111113] transition-colors">IDE extensions</a></li>
+            <li><a href="#features" class="hover:text-[#111113] transition-colors">theCode CLI</a></li>
+          </ul>
+        </div>
+
+        <div>
+          <h4 class="text-[13px] font-semibold text-[#111113] mb-4">Resources</h4>
+          <ul class="space-y-2.5 text-[13px] text-[#5F6368]">
+            <li><a href="#blogs" class="hover:text-[#111113] transition-colors">Docs</a></li>
+            <li><a href="#blogs" class="hover:text-[#111113] transition-colors">Changelog</a></li>
+            <li><a href="#blogs" class="hover:text-[#111113] transition-colors">Releases</a></li>
+            <li><a href="#blogs" class="hover:text-[#111113] transition-colors">Blog</a></li>
+          </ul>
+        </div>
+
+        <div>
+          <h4 class="text-[13px] font-semibold text-[#111113] mb-4">Company</h4>
+          <ul class="space-y-2.5 text-[13px] text-[#5F6368]">
+            <li><a href="#top" class="hover:text-[#111113] transition-colors">About</a></li>
+            <li><a href="#features" class="hover:text-[#111113] transition-colors">Enterprise</a></li>
+            <li><a href="#newsletter" class="hover:text-[#111113] transition-colors">Privacy Policy</a></li>
+            <li><a href="#newsletter" class="hover:text-[#111113] transition-colors">Terms</a></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="pt-8 border-t border-black/[0.05] flex flex-col sm:flex-row items-center justify-between gap-4 text-[13px] text-[#5F6368]">
+        <p>&copy; 2026 theCode. All rights reserved.</p>
+        <div class="flex items-center gap-6">
+          <a href="#top" class="hover:text-[#111113] transition-colors">GitHub</a>
+          <a href="#top" class="hover:text-[#111113] transition-colors">X / Twitter</a>
+          <a href="#top" class="hover:text-[#111113] transition-colors">Status</a>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- INTERACTIVE SCRIPTS & PARTICLE CANVAS ENGINES -->
+  <script>
+    // ---------- UI Helpers ----------
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      const text = document.getElementById('toast-message');
+      text.textContent = msg;
+      toast.classList.remove('hidden');
+      requestAnimationFrame(() => {
+        toast.classList.remove('translate-y-4', 'opacity-0');
+      });
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => {
+        toast.classList.add('translate-y-4', 'opacity-0');
+        setTimeout(() => toast.classList.add('hidden'), 300);
+      }, 3200);
+    }
+
+    // Dismiss announcement bar
+    document.getElementById('close-announcement')?.addEventListener('click', () => {
+      document.getElementById('announcement-bar').style.display = 'none';
+    });
+
+    // Newsletter filter pills toggle
+    document.querySelectorAll('.filter-pill').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const isActive = btn.getAttribute('data-active') === 'true';
+        const next = !isActive;
+        btn.setAttribute('data-active', String(next));
+        if (next) {
+          btn.className = 'filter-pill px-4 py-2 rounded-full text-[13px] font-medium bg-[#111113] text-white border border-[#111113] transition-all';
+          if (!btn.textContent.trim().startsWith('✓')) {
+            btn.textContent = '✓ ' + btn.textContent.trim();
+          }
+        } else {
+          btn.className = 'filter-pill px-4 py-2 rounded-full text-[13px] font-medium bg-white text-[#3C4043] border border-black/[0.06] hover:border-black/20 transition-all';
+          btn.textContent = btn.textContent.replace(/^✓\s*/, '');
+        }
+      });
+    });
+
+    // Newsletter form submit
+    document.getElementById('newsletter-form')?.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const email = document.getElementById('newsletter-email').value.trim();
+      if (!email) return;
+      showToast(`Subscribed ${email} to theCode updates!`);
+      e.target.reset();
+    });
+
+    // Scroll reveal observer
+    const revealObs = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('visible');
+        }
+      });
+    }, { threshold: 0.12 });
+    document.querySelectorAll('.reveal').forEach(el => revealObs.observe(el));
+
+    // Track hover intensity on Dev / Org zones
+    let hoverDev = false;
+    let hoverOrg = false;
+    const zoneDev = document.getElementById('zone-dev');
+    const zoneOrg = document.getElementById('zone-org');
+    zoneDev?.addEventListener('mouseenter', () => hoverDev = true);
+    zoneDev?.addEventListener('mouseleave', () => hoverDev = false);
+    zoneOrg?.addEventListener('mouseenter', () => hoverOrg = true);
+    zoneOrg?.addEventListener('mouseleave', () => hoverOrg = false);
+
+    // Global mouse tracking
+    const mouse = { x: -9999, y: -9999, active: false };
+    window.addEventListener('mousemove', (e) => {
+      mouse.x = e.clientX;
+      mouse.y = e.clientY;
+      mouse.active = true;
+    });
+    window.addEventListener('mouseleave', () => {
+      mouse.active = false;
+    });
+    window.addEventListener('touchmove', (e) => {
+      if (e.touches && e.touches.length > 0) {
+        mouse.x = e.touches[0].clientX;
+        mouse.y = e.touches[0].clientY;
+        mouse.active = true;
+      }
+    }, { passive: true });
+
+    // =========================================================================
+    // 1. LIGHT-MODE FULL-PAGE INTERACTIVE PARTICLE CANVAS
+    //    Morphs on scroll:
+    //    - Hero: Orbiting colorful dashes & dots halo
+    //    - Split Features: Giant curly braces { } on left + concentric rings on right
+    //    - Blogs / Newsletter: Soft ambient wave grid
+    // =========================================================================
+    (function initMainCanvas() {
+      const canvas = document.getElementById('main-canvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+
+      let width = window.innerWidth;
+      let height = window.innerHeight;
+      let dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+      const COLORS = ['#4F46E5', '#2563EB', '#0EA5E9', '#7C3AED', '#F59E0B', '#EC4899'];
+      const PARTICLE_COUNT = window.innerWidth < 768 ? 190 : 340;
+      const particles = [];
+
+      // Shape target arrays
+      let heroTargets = [];
+      let splitTargets = [];
+      let waveTargets = [];
+
+      function resize() {
+        width = window.innerWidth;
+        height = window.innerHeight;
+        dpr = Math.min(window.devicePixelRatio || 1, 2);
+        canvas.width = width * dpr;
+        canvas.height = height * dpr;
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        buildTargets();
+      }
+
+      // Generate a smooth curly brace point set '{' or '}'
+      function generateCurlyBrace(cx, cy, h, w, side, count) {
+        const pts = [];
+        for (let i = 0; i < count; i++) {
+          const t = i / Math.max(1, count - 1); // 0 to 1 from top to bottom
+          const y = cy - h / 2 + t * h;
+          let xOffset = 0;
+          // Piecewise smooth brace profile
+          if (t < 0.12) {
+            const u = t / 0.12;
+            xOffset = Math.sin(u * Math.PI * 0.5) * w * 0.5;
+          } else if (t < 0.42) {
+            xOffset = w * 0.5;
+          } else if (t < 0.5) {
+            const u = (t - 0.42) / 0.08;
+            xOffset = w * 0.5 + Math.sin(u * Math.PI * 0.5) * w * 0.55;
+          } else if (t < 0.58) {
+            const u = (t - 0.5) / 0.08;
+            xOffset = w * 1.05 - Math.sin(u * Math.PI * 0.5) * w * 0.55;
+          } else if (t < 0.88) {
+            xOffset = w * 0.5;
+          } else {
+            const u = (t - 0.88) / 0.12;
+            xOffset = (1 - Math.sin(u * Math.PI * 0.5)) * w * 0.5;
+          }
+          // Add slight thickness jitter for organic dotted look
+          const jitter = (Math.random() - 0.5) * 14;
+          const x = side === 'left'
+            ? (cx - xOffset + jitter)
+            : (cx + xOffset + jitter);
+          pts.push({ x, y: y + (Math.random() - 0.5) * 4, color: '#2563EB' });
+        }
+        return pts;
+      }
+
+      function buildTargets() {
+        heroTargets = [];
+        splitTargets = [];
+        waveTargets = [];
+
+        // --- Hero Halo Targets ---
+        const cx = width / 2;
+        const cy = height / 2;
+        for (let i = 0; i < PARTICLE_COUNT; i++) {
+          const angle = Math.random() * Math.PI * 2;
+          const radiusBase = Math.min(width, height) * (0.28 + Math.random() * 0.34);
+          heroTargets.push({
+            x: cx + Math.cos(angle) * radiusBase * (width > height ? 1.35 : 1.05),
+            y: cy + Math.sin(angle) * radiusBase * 0.88,
+            angle: angle,
+            color: COLORS[i % COLORS.length]
+          });
+        }
+
+        // --- Split Section Targets: { } on Left, Concentric Rings on Right ---
+        const isDesktop = width >= 768;
+        const leftCX = isDesktop ? width * 0.25 : width * 0.5;
+        const leftCY = isDesktop ? height * 0.52 : height * 0.3;
+        const rightCX = isDesktop ? width * 0.75 : width * 0.5;
+        const rightCY = isDesktop ? height * 0.52 : height * 0.74;
+
+        const braceCount = Math.floor(PARTICLE_COUNT * 0.45);
+        const halfBrace = Math.floor(braceCount / 2);
+        const braceH = Math.min(height * 0.58, 380);
+        const braceW = Math.min(width * 0.055, 65);
+        const spreadX = isDesktop ? Math.min(width * 0.17, 220) : Math.min(width * 0.34, 150);
+
+        const leftBrace = generateCurlyBrace(leftCX - spreadX, leftCY, braceH, braceW, 'left', halfBrace);
+        const rightBrace = generateCurlyBrace(leftCX + spreadX, leftCY, braceH, braceW, 'right', braceCount - halfBrace);
+
+        splitTargets.push(...leftBrace, ...rightBrace);
+
+        // Right side: concentric dotted orbital rings
+        const ringCount = PARTICLE_COUNT - splitTargets.length;
+        const ringRadii = isDesktop ? [115, 170, 225] : [80, 120, 160];
+        for (let i = 0; i < ringCount; i++) {
+          const r = ringRadii[i % ringRadii.length];
+          const a = (i / ringCount) * Math.PI * 2 * 3 + Math.random() * 0.15;
+          splitTargets.push({
+            x: rightCX + Math.cos(a) * r,
+            y: rightCY + Math.sin(a) * r,
+            color: i % 3 === 0 ? '#4F46E5' : '#0EA5E9'
+          });
+        }
+
+        // --- Wave Grid Targets (Blogs / Newsletter) ---
+        const cols = Math.ceil(Math.sqrt(PARTICLE_COUNT * (width / height)));
+        const rows = Math.ceil(PARTICLE_COUNT / cols);
+        for (let i = 0; i < PARTICLE_COUNT; i++) {
+          const col = i % cols;
+          const row = Math.floor(i / cols);
+          waveTargets.push({
+            x: (col / Math.max(1, cols - 1)) * width,
+            y: (row / Math.max(1, rows - 1)) * height,
+            color: '#94A3B8'
+          });
+        }
+      }
+
+      // Initialize particles
+      for (let i = 0; i < PARTICLE_COUNT; i++) {
+        particles.push({
+          x: Math.random() * width,
+          y: Math.random() * height,
+          vx: 0,
+          vy: 0,
+          size: 2 + Math.random() * 2.2,
+          color: COLORS[i % COLORS.length],
+          angle: Math.random() * Math.PI * 2,
+          speed: 0.4 + Math.random() * 0.6
+        });
+      }
+
+      resize();
+      window.addEventListener('resize', resize);
+
+      let time = 0;
+
+      function animate() {
+        time += 0.012;
+        ctx.clearRect(0, 0, width, height);
+
+        const scrollY = window.scrollY;
+        const heroEl = document.getElementById('hero');
+        const featuresEl = document.getElementById('features');
+        const blogsEl = document.getElementById('blogs');
+
+        const heroH = heroEl ? heroEl.offsetHeight : height;
+        const featTop = featuresEl ? featuresEl.offsetTop : heroH;
+        const featH = featuresEl ? featuresEl.offsetHeight : height;
+        const blogsTop = blogsEl ? blogsEl.offsetTop : featTop + featH;
+
+        // Calculate smooth blend weights between states
+        let wHero = 0, wSplit = 0, wWave = 0;
+        if (scrollY < featTop * 0.65) {
+          wHero = 1 - Math.max(0, (scrollY - featTop * 0.15) / (featTop * 0.5));
+          wSplit = 1 - wHero;
+        } else if (scrollY < blogsTop - height * 0.35) {
+          wSplit = 1;
+        } else {
+          wWave = Math.min(1, (scrollY - (blogsTop - height * 0.35)) / (height * 0.6));
+          wSplit = 1 - wWave;
+        }
+
+        // Fade out light canvas near dark download section
+        const downloadEl = document.getElementById('download');
+        const dlTop = downloadEl ? downloadEl.offsetTop : document.body.scrollHeight;
+        let globalAlpha = 1;
+        if (scrollY + height > dlTop + 120) {
+          globalAlpha = Math.max(0, 1 - (scrollY + height - (dlTop + 120)) / 360);
+        }
+        ctx.globalAlpha = globalAlpha;
+
+        for (let i = 0; i < PARTICLE_COUNT; i++) {
+          const p = particles[i];
+          const tHero = heroTargets[i] || { x: width / 2, y: height / 2, angle: 0, color: '#2563EB' };
+          const tSplit = splitTargets[i] || tHero;
+          const tWave = waveTargets[i] || tHero;
+
+          // Subtle breathing motion
+          const driftX = Math.sin(time * p.speed + i) * (wHero * 10 + wWave * 12 + wSplit * 3);
+          const driftY = Math.cos(time * p.speed * 0.8 + i) * (wHero * 10 + wWave * 18 + wSplit * 3);
+
+          const targetX = tHero.x * wHero + tSplit.x * wSplit + tWave.x * wWave + driftX;
+          const targetY = tHero.y * wHero + tSplit.y * wSplit + tWave.y * wWave + driftY;
+
+          // Spring easing toward target
+          const ease = (wSplit > 0.6 && (hoverDev || hoverOrg)) ? 0.11 : 0.065;
+          p.vx += (targetX - p.x) * ease;
+          p.vy += (targetY - p.y) * ease;
+
+          // Cursor repulsion & gentle swirl
+          if (mouse.active) {
+            const dx = p.x - mouse.x;
+            const dy = p.y - mouse.y;
+            const dist = Math.hypot(dx, dy);
+            const repulseR = 135;
+            if (dist < repulseR && dist > 0.1) {
+              const force = (1 - dist / repulseR) * 6.5;
+              p.vx += (dx / dist) * force - (dy / dist) * (force * 0.25);
+              p.vy += (dy / dist) * force + (dx / dist) * (force * 0.25);
+            }
+          }
+
+          // Damping
+          p.vx *= 0.82;
+          p.vy *= 0.82;
+          p.x += p.vx;
+          p.y += p.vy;
+
+          // Draw micro-dash in hero mode, crisp dot in split/wave modes
+          const dashMix = wHero;
+          ctx.fillStyle = wWave > 0.5 ? '#CBD5E1' : (wSplit > 0.5 ? tSplit.color : tHero.color);
+
+          ctx.save();
+          ctx.translate(p.x, p.y);
+          if (dashMix > 0.35) {
+            const ang = Math.atan2(p.y - height / 2, p.x - width / 2);
+            ctx.rotate(ang);
+            ctx.beginPath();
+            ctx.roundRect(-p.size * 1.4, -p.size * 0.42, p.size * 2.8, p.size * 0.84, 2);
+            ctx.fill();
+          } else {
+            const r = p.size * (wSplit > 0.5 ? 0.85 : 0.7);
+            ctx.beginPath();
+            ctx.arc(0, 0, r, 0, Math.PI * 2);
+            ctx.fill();
+          }
+          ctx.restore();
+        }
+
+        requestAnimationFrame(animate);
+      }
+
+      window.addEventListener('load', () => animate());
+    })();
+
+    // =========================================================================
+    // 2. DARK DOWNLOAD SECTION CANVAS (3D-like Glowing Blue Particle Vortex)
+    // =========================================================================
+    (function initDarkCanvas() {
+      const canvas = document.getElementById('dark-canvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+
+      let width = 0;
+      let height = 0;
+      let dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const COUNT = window.innerWidth < 768 ? 180 : 320;
+      const stars = [];
+
+      function resize() {
+        const rect = canvas.parentElement.getBoundingClientRect();
+        width = rect.width;
+        height = rect.height;
+        dpr = Math.min(window.devicePixelRatio || 1, 2);
+        canvas.width = width * dpr;
+        canvas.height = height * dpr;
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+
+      for (let i = 0; i < COUNT; i++) {
+        stars.push({
+          angle: Math.random() * Math.PI * 2,
+          radius: 0.08 + Math.random() * 0.95,
+          speed: 0.002 + Math.random() * 0.006,
+          size: 1.4 + Math.random() * 2.4,
+          color: i % 4 === 0 ? '#60A5FA' : (i % 3 === 0 ? '#818CF8' : '#2563EB')
+        });
+      }
+
+      resize();
+      window.addEventListener('resize', resize);
+
+      let offsetX = 0, offsetY = 0;
+
+      function animateDark() {
+        ctx.clearRect(0, 0, width, height);
+
+        const rect = canvas.parentElement.getBoundingClientRect();
+        const localMX = mouse.x - rect.left;
+        const localMY = mouse.y - rect.top;
+
+        // Smoothly bend vortex center toward cursor when inside dark section
+        const targetOX = (mouse.active && localMY > -100 && localMY < height + 100)
+          ? (localMX - width * 0.65) * 0.18
+          : 0;
+        const targetOY = (mouse.active && localMY > -100 && localMY < height + 100)
+          ? (localMY - height * 0.5) * 0.18
+          : 0;
+
+        offsetX += (targetOX - offsetX) * 0.06;
+        offsetY += (targetOY - offsetY) * 0.06;
+
+        const cx = width * 0.68 + offsetX;
+        const cy = height * 0.5 + offsetY;
+        const maxR = Math.max(width, height) * 0.72;
+
+        for (let i = 0; i < COUNT; i++) {
+          const s = stars[i];
+          s.radius += s.speed;
+          if (s.radius > 1.05) {
+            s.radius = 0.06;
+            s.angle = Math.random() * Math.PI * 2;
+          }
+
+          const r = s.radius * maxR;
+          const x = cx + Math.cos(s.angle) * r;
+          const y = cy + Math.sin(s.angle) * r;
+
+          // Elongated radial streak pointing outward
+          const len = s.radius * 11 + 2;
+          ctx.save();
+          ctx.translate(x, y);
+          ctx.rotate(s.angle);
+          ctx.globalAlpha = Math.sin(s.radius * Math.PI) * 0.9;
+          ctx.fillStyle = s.color;
+          ctx.beginPath();
+          ctx.roundRect(-len * 0.5, -s.size * 0.45, len, s.size * 0.9, 2);
+          ctx.fill();
+          ctx.restore();
+        }
+
+        requestAnimationFrame(animateDark);
+      }
+
+      window.addEventListener('load', () => animateDark());
+    })();
+  </script>
+</body>
+</html>

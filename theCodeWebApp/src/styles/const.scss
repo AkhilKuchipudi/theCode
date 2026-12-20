@@ -1,0 +1,107 @@
+/* Theme Constants — Light & Dark Design Tokens for theCode */
+
+$color-brand-blue: #0057ff;
+$color-brand-blue-dark: #0046cc;
+$color-brand-sky: #3b82f6;
+$color-google-blue: #4285f4;
+$color-google-red: #ea4335;
+$color-google-yellow: #fbbc05;
+$color-google-green: #34a853;
+$color-water-cyan: #00d4ff;
+$color-water-mint: #00e5a3;
+$color-water-coral: #ff6b4a;
+$color-water-violet: #7c3aed;
+$color-black: #000000;
+$color-obsidian: #050507;
+$color-white: #ffffff;
+
+$font-sans-stack: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+$font-display-stack: 'Plus Jakarta Sans', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+$font-mono-stack: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+
+:root,
+[data-theme='light'] {
+  color-scheme: light;
+  --bg-page: #{$color-white};
+  --bg-surface: #f4f5f7;
+  --bg-elevated: #{$color-white};
+  --bg-soft-card: #f8fafc;
+  --bg-header: rgba(255, 255, 255, 0.86);
+  --bg-eyebrow: rgba(255, 255, 255, 0.92);
+
+  --ink-primary: #111318;
+  --ink-heading: #{$color-black};
+  --ink-secondary: #3c4043;
+  --ink-muted: #5f6368;
+
+  --accent-blue: #{$color-brand-blue};
+  --accent-blue-dark: #{$color-brand-blue-dark};
+  --accent-blue-soft: #eff6ff;
+  --accent-blue-border: rgba(0, 87, 255, 0.16);
+
+  --border-subtle: rgba(17, 17, 19, 0.08);
+  --border-strong: rgba(17, 17, 19, 0.16);
+
+  --wordmark-the: #111318;
+  --wordmark-code: #{$color-brand-blue};
+
+  --btn-dark-bg: #{$color-black};
+  --btn-dark-hover: #1a1d24;
+  --btn-dark-ink: #{$color-white};
+
+  --shadow-card: 0 18px 42px -18px rgba(17, 17, 19, 0.14);
+  --shadow-hero: 0 32px 90px -28px rgba(5, 5, 7, 0.42);
+
+  --footer-bg: #{$color-white};
+  --footer-ink: #{$color-black};
+  --footer-border: rgba(0, 0, 0, 0.08);
+
+  --stage-bg: #07090f;
+  --stage-card: rgba(255, 255, 255, 0.05);
+  --stage-border: rgba(255, 255, 255, 0.11);
+
+  --font-sans: #{$font-sans-stack};
+  --font-display: #{$font-display-stack};
+  --font-mono: #{$font-mono-stack};
+}
+
+[data-theme='dark'] {
+  color-scheme: dark;
+  --bg-page: #{$color-obsidian};
+  --bg-surface: #0e1118;
+  --bg-elevated: #141824;
+  --bg-soft-card: #111520;
+  --bg-header: rgba(5, 5, 7, 0.84);
+  --bg-eyebrow: rgba(20, 24, 36, 0.9);
+
+  --ink-primary: #f8fafc;
+  --ink-heading: #{$color-white};
+  --ink-secondary: #cbd5e1;
+  --ink-muted: #94a3b8;
+
+  --accent-blue: #{$color-brand-sky};
+  --accent-blue-dark: #{$color-brand-blue};
+  --accent-blue-soft: rgba(0, 87, 255, 0.18);
+  --accent-blue-border: rgba(59, 130, 246, 0.28);
+
+  --border-subtle: rgba(255, 255, 255, 0.09);
+  --border-strong: rgba(255, 255, 255, 0.18);
+
+  --wordmark-the: #{$color-white};
+  --wordmark-code: #{$color-brand-sky};
+
+  --btn-dark-bg: #{$color-white};
+  --btn-dark-hover: #e2e8f0;
+  --btn-dark-ink: #{$color-obsidian};
+
+  --shadow-card: 0 22px 48px -18px rgba(0, 0, 0, 0.65);
+  --shadow-hero: 0 36px 96px -24px rgba(0, 87, 255, 0.22);
+
+  --footer-bg: #050507;
+  --footer-ink: #{$color-white};
+  --footer-border: rgba(255, 255, 255, 0.1);
+
+  --stage-bg: #090c14;
+  --stage-card: rgba(255, 255, 255, 0.05);
+  --stage-border: rgba(255, 255, 255, 0.12);
+}
