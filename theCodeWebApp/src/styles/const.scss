@@ -26,8 +26,8 @@ $font-mono-stack: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospa
   --bg-surface: #f4f5f7;
   --bg-elevated: #{$color-white};
   --bg-soft-card: #f8fafc;
-  --bg-header: rgba(255, 255, 255, 0.86);
-  --bg-eyebrow: rgba(255, 255, 255, 0.92);
+  --bg-header: rgba(255, 255, 255, 0.88);
+  --bg-eyebrow: rgba(255, 255, 255, 0.94);
 
   --ink-primary: #111318;
   --ink-heading: #{$color-black};
@@ -36,11 +36,39 @@ $font-mono-stack: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospa
 
   --accent-blue: #{$color-brand-blue};
   --accent-blue-dark: #{$color-brand-blue-dark};
-  --accent-blue-soft: #eff6ff;
-  --accent-blue-border: rgba(0, 87, 255, 0.16);
+  --accent-blue-soft: rgba(0, 87, 255, 0.12);
+  --accent-blue-border: rgba(0, 87, 255, 0.32);
 
-  --border-subtle: rgba(17, 17, 19, 0.08);
-  --border-strong: rgba(17, 17, 19, 0.16);
+  --border-subtle: rgba(17, 17, 19, 0.1);
+  --border-strong: rgba(17, 17, 19, 0.18);
+
+  /* Light Theme Crisp White Cards with Subtle Royal Blue Edge */
+  --card-bg:
+    radial-gradient(circle at 90% 10%, rgba(0, 87, 255, 0.06), transparent 52%),
+    radial-gradient(circle at 10% 92%, rgba(0, 212, 255, 0.04), transparent 46%),
+    #ffffff;
+  --card-inset-bg: #f4f5f7;
+  --card-border: rgba(17, 19, 24, 0.1);
+  --card-hover-border: #0057ff;
+  --card-hover-shadow: 0 20px 44px -18px rgba(0, 87, 255, 0.2), 0 0 0 1px rgba(0, 87, 255, 0.22);
+  --card-ink-heading: #000000;
+  --card-ink-body: #3c4043;
+  --card-ink-muted: #5f6368;
+  --card-accent: #0057ff;
+  --card-accent-bg: #0057ff;
+  --card-accent-border: #0057ff;
+  --stage-pill-process-bg: #111318;
+  --stage-pill-process-ink: #ffffff;
+  --stage-pill-process-border: #111318;
+
+  /* Clean Dedicated Contact / Form Surface */
+  --form-bg: #ffffff;
+  --form-border: rgba(17, 19, 24, 0.14);
+  --form-shadow: 0 20px 44px -22px rgba(17, 19, 24, 0.12);
+  --form-ink-heading: #111318;
+  --form-ink-body: #3c4043;
+  --form-input-bg: #f8fafc;
+  --form-input-border: rgba(17, 19, 24, 0.15);
 
   --wordmark-the: #111318;
   --wordmark-code: #{$color-brand-blue};
@@ -49,16 +77,18 @@ $font-mono-stack: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospa
   --btn-dark-hover: #1a1d24;
   --btn-dark-ink: #{$color-white};
 
-  --shadow-card: 0 18px 42px -18px rgba(17, 17, 19, 0.14);
-  --shadow-hero: 0 32px 90px -28px rgba(5, 5, 7, 0.42);
+  --shadow-card: 0 20px 44px -20px rgba(0, 0, 0, 0.35);
+  --shadow-hero: 0 32px 90px -28px rgba(5, 5, 7, 0.45);
 
   --footer-bg: #{$color-white};
   --footer-ink: #{$color-black};
   --footer-border: rgba(0, 0, 0, 0.08);
 
-  --stage-bg: #07090f;
-  --stage-card: rgba(255, 255, 255, 0.05);
-  --stage-border: rgba(255, 255, 255, 0.11);
+  --stage-bg:
+    radial-gradient(circle at 90% 10%, rgba(0, 87, 255, 0.18), transparent 52%),
+    #000000;
+  --stage-card: #08090d;
+  --stage-border: rgba(255, 255, 255, 0.12);
 
   --font-sans: #{$font-sans-stack};
   --font-display: #{$font-display-stack};
@@ -68,40 +98,70 @@ $font-mono-stack: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospa
 [data-theme='dark'] {
   color-scheme: dark;
   --bg-page: #{$color-obsidian};
-  --bg-surface: #0e1118;
-  --bg-elevated: #141824;
-  --bg-soft-card: #111520;
-  --bg-header: rgba(5, 5, 7, 0.84);
-  --bg-eyebrow: rgba(20, 24, 36, 0.9);
+  --bg-surface: #0b0c10;
+  --bg-elevated: #000000;
+  --bg-soft-card: #08090d;
+  --bg-header: rgba(5, 5, 7, 0.88);
+  --bg-eyebrow: rgba(10, 12, 18, 0.94);
 
   --ink-primary: #f8fafc;
   --ink-heading: #{$color-white};
-  --ink-secondary: #cbd5e1;
+  --ink-secondary: #e2e8f0;
   --ink-muted: #94a3b8;
 
-  --accent-blue: #{$color-brand-sky};
-  --accent-blue-dark: #{$color-brand-blue};
+  --accent-blue: #{$color-brand-blue};
+  --accent-blue-dark: #{$color-brand-blue-dark};
   --accent-blue-soft: rgba(0, 87, 255, 0.18);
-  --accent-blue-border: rgba(59, 130, 246, 0.28);
+  --accent-blue-border: rgba(0, 87, 255, 0.42);
 
-  --border-subtle: rgba(255, 255, 255, 0.09);
-  --border-strong: rgba(255, 255, 255, 0.18);
+  --border-subtle: rgba(255, 255, 255, 0.1);
+  --border-strong: rgba(255, 255, 255, 0.2);
+
+  /* Deep Pure Black Cards with Royal Blue Highlight */
+  --card-bg:
+    radial-gradient(circle at 90% 10%, rgba(0, 87, 255, 0.18), transparent 50%),
+    radial-gradient(circle at 10% 92%, rgba(0, 212, 255, 0.06), transparent 45%),
+    #000000;
+  --card-inset-bg: #08090d;
+  --card-border: rgba(255, 255, 255, 0.12);
+  --card-hover-border: #0057ff;
+  --card-hover-shadow: 0 22px 48px -18px rgba(0, 87, 255, 0.38), 0 0 0 1px rgba(0, 87, 255, 0.45);
+  --card-ink-heading: #ffffff;
+  --card-ink-body: #e2e8f0;
+  --card-ink-muted: #94a3b8;
+  --card-accent: #3b82f6;
+  --card-accent-bg: #0057ff;
+  --card-accent-border: #0057ff;
+  --stage-pill-process-bg: #08090d;
+  --stage-pill-process-ink: #ffffff;
+  --stage-pill-process-border: rgba(255, 255, 255, 0.22);
+
+  /* Clean Dedicated Contact / Form Surface */
+  --form-bg: #0c0e14;
+  --form-border: rgba(255, 255, 255, 0.14);
+  --form-shadow: 0 24px 52px -20px rgba(0, 0, 0, 0.7);
+  --form-ink-heading: #ffffff;
+  --form-ink-body: #cbd5e1;
+  --form-input-bg: #12151f;
+  --form-input-border: rgba(255, 255, 255, 0.16);
 
   --wordmark-the: #{$color-white};
   --wordmark-code: #{$color-brand-sky};
 
   --btn-dark-bg: #{$color-white};
-  --btn-dark-hover: #e2e8f0;
+  --btn-dark-hover: #e5e7eb;
   --btn-dark-ink: #{$color-obsidian};
 
-  --shadow-card: 0 22px 48px -18px rgba(0, 0, 0, 0.65);
-  --shadow-hero: 0 36px 96px -24px rgba(0, 87, 255, 0.22);
+  --shadow-card: 0 22px 48px -20px rgba(0, 0, 0, 0.85);
+  --shadow-hero: 0 36px 96px -24px rgba(0, 87, 255, 0.25);
 
-  --footer-bg: #050507;
+  --footer-bg: #{$color-obsidian};
   --footer-ink: #{$color-white};
-  --footer-border: rgba(255, 255, 255, 0.1);
+  --footer-border: rgba(255, 255, 255, 0.09);
 
-  --stage-bg: #090c14;
-  --stage-card: rgba(255, 255, 255, 0.05);
+  --stage-bg:
+    radial-gradient(circle at 90% 10%, rgba(0, 87, 255, 0.18), transparent 52%),
+    #000000;
+  --stage-card: #08090d;
   --stage-border: rgba(255, 255, 255, 0.12);
 }

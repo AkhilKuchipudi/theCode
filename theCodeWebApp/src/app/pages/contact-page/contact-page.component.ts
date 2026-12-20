@@ -22,10 +22,10 @@ import { WavyWordmarkComponent } from '../../components/wavy-wordmark/wavy-wordm
       </section>
 
       <div class="two-col-grid">
-        <!-- Project Brief Form -->
-        <section class="surface-card">
+        <!-- Project Brief Form (Clean Non-Glossy Dedicated Form Surface) -->
+        <section class="form-card">
           @if (!submitted()) {
-            <h2 class="stack-cat" style="font-size: 1.25rem; margin-bottom: 1rem;">Project Scope &amp; Details</h2>
+            <h2 class="form-heading">Project Scope &amp; Details</h2>
 
             <form class="ent-form" (submit)="submitBrief($event)">
               <div>
@@ -139,11 +139,11 @@ import { WavyWordmarkComponent } from '../../components/wavy-wordmark/wavy-wordm
             </p>
             <div style="display:flex; flex-direction:column; gap: 0.75rem; font-size: 0.88rem;">
               <div>
-                <div style="color: var(--ink-muted); font-size: 0.76rem;">General &amp; Project Inquiries</div>
+                <div class="card-muted-label">General &amp; Project Inquiries</div>
                 <a href="mailto:hello&#64;thecode.in.net" class="chapter-visit">hello&#64;thecode.in.net</a>
               </div>
               <div>
-                <div style="color: var(--ink-muted); font-size: 0.76rem;">Mobile Studio Publisher</div>
+                <div class="card-muted-label">Mobile Studio Publisher</div>
                 <a href="https://play.google.com/store/apps/dev?id=7833961910939109709" target="_blank" rel="noopener noreferrer" class="chapter-visit">
                   Google Play Developer Profile &nearr;
                 </a>
@@ -154,7 +154,7 @@ import { WavyWordmarkComponent } from '../../components/wavy-wordmark/wavy-wordm
           <div class="surface-card">
             <span class="kicker">ENGAGEMENT STANDARDS</span>
             <h3 class="stack-cat">What to expect</h3>
-            <ul style="margin: 0; padding-left: 1.15rem; color: var(--ink-secondary); font-size: 0.85rem; line-height: 1.75;">
+            <ul class="card-list" style="margin-bottom: 0;">
               <li>Clear stack recommendation across AWS, MongoDB, Supabase, Firebase, Angular, React, or Spring Boot.</li>
               <li>Weekly milestone demos in staging before production rollout.</li>
               <li>Full source ownership and deployment documentation at handover.</li>

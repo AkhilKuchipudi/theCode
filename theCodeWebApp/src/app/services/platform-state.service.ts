@@ -1,4 +1,4 @@
-import { Injectable, signal } from '@angular/core';
+import { Injectable, OnDestroy, signal } from '@angular/core';
 import { PROJECTS, ProjectEntry, ProjectStage } from '../data/platform.data';
 
 export type ThemeMode = 'light' | 'dark';
@@ -6,16 +6,30 @@ export type ThemeMode = 'light' | 'dark';
 @Injectable({
   providedIn: 'root'
 })
-export class PlatformStateService {
+export class PlatformStateService implements OnDestroy {
   readonly theme = signal<ThemeMode>('light');
   readonly toastMessage = signal<string | null>(null);
   private toastTimer: ReturnType<typeof setTimeout> | null = null;
 
   readonly selectedProject = signal<ProjectEntry | null>(null);
   readonly shockwaveTrigger = signal<{ x: number; y: number; id: number } | null>(null);
+  readonly isOnline = signal<boolean>(typeof navigator !== 'undefined' ? navigator.onLine : true);
+  readonly offlineDismissed = signal<boolean>(false);
+
+  private readonly onOnline = () => {
+    this.isOnline.set(true);
+    this.offlineDismissed.set(false);
+    this.showToast('Connection restored');
+  };
+
+  private readonly onOffline = () => {
+    this.isOnline.set(false);
+    this.offlineDismissed.set(false);
+  };
 
   constructor() {
     this.initTheme();
+    this.initNetworkListeners();
   }
 
   private initTheme(): void {
@@ -23,6 +37,30 @@ export class PlatformStateService {
     const saved = window.localStorage?.getItem('thecode-theme');
     const mode: ThemeMode = saved === 'dark' ? 'dark' : 'light';
     this.applyTheme(mode);
+  }
+
+  private initNetworkListeners(): void {
+    if (typeof window === 'undefined') return;
+    window.addEventListener('online', this.onOnline, { passive: true });
+    window.addEventListener('offline', this.onOffline, { passive: true });
+  }
+
+  ngOnDestroy(): void {
+    if (typeof window !== 'undefined') {
+      window.removeEventListener('online', this.onOnline);
+      window.removeEventListener('offline', this.onOffline);
+    }
+  }
+
+  setOnlineStatus(online: boolean): void {
+    this.isOnline.set(online);
+    if (online) {
+      this.offlineDismissed.set(false);
+    }
+  }
+
+  dismissOfflineOverlay(): void {
+    this.offlineDismissed.set(true);
   }
 
   toggleTheme(): void {

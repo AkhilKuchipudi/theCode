@@ -12,9 +12,9 @@ import { WavyWordmarkComponent } from '../../components/wavy-wordmark/wavy-wordm
     <main class="container page-shell">
       <section class="page-hero">
         <span class="kicker">OUR PRODUCTS &amp; PORTFOLIO</span>
-        <h1 class="page-title">Production, undergoing &amp; built projects.</h1>
+        <h1 class="page-title">Production, in process &amp; working projects.</h1>
         <p class="page-subtitle">
-          Browse the complete ecosystem engineered under <app-wavy-wordmark size="inline" />, organized transparently across live Production systems, Undergoing active builds, and Built releases.
+          Browse the complete ecosystem engineered under <app-wavy-wordmark size="inline" />, ordered by live Production priority first, followed by apps In Process with custom icons and active Working builds.
         </p>
       </section>
 
@@ -22,19 +22,19 @@ import { WavyWordmarkComponent } from '../../components/wavy-wordmark/wavy-wordm
       <section class="metric-strip" aria-label="Project lifecycle summary">
         <div class="metric-box">
           <span class="metric-num">{{ totalCount }}</span>
-          <span class="metric-label">Total Portfolio Projects</span>
+          <span class="metric-label">Total Applications</span>
         </div>
         <div class="metric-box">
           <span class="metric-num">{{ productionCount }}</span>
-          <span class="metric-label">In Production</span>
+          <span class="metric-label">Live in Production</span>
         </div>
         <div class="metric-box">
-          <span class="metric-num">{{ undergoingCount }}</span>
-          <span class="metric-label">Undergoing Iteration</span>
+          <span class="metric-num">{{ inProcessCount }}</span>
+          <span class="metric-label">In Process</span>
         </div>
         <div class="metric-box">
-          <span class="metric-num">{{ builtCount }}</span>
-          <span class="metric-label">Built Releases</span>
+          <span class="metric-num">{{ workingCount }}</span>
+          <span class="metric-label">Working Builds</span>
         </div>
       </section>
 
@@ -82,12 +82,15 @@ import { WavyWordmarkComponent } from '../../components/wavy-wordmark/wavy-wordm
                 <img [src]="project.icon" [alt]="project.name" />
               </div>
               <div class="work-badges">
+                @if (project.isLive) {
+                  <span class="live-pill"><span class="live-pill-dot"></span>Live</span>
+                }
                 <span class="dir-kind">{{ project.kind }}</span>
                 <span
                   class="stage-pill"
                   [class.stage-pill--production]="project.stage === 'Production'"
-                  [class.stage-pill--undergoing]="project.stage === 'Undergoing'"
-                  [class.stage-pill--built]="project.stage === 'Built'"
+                  [class.stage-pill--in-process]="project.stage === 'In Process'"
+                  [class.stage-pill--working]="project.stage === 'Working'"
                 >
                   {{ project.stage }}
                 </span>
@@ -117,7 +120,7 @@ import { WavyWordmarkComponent } from '../../components/wavy-wordmark/wavy-wordm
               } @else {
                 <span class="dir-link">Inspect project &rarr;</span>
               }
-              <span class="dir-stack">{{ project.stage }}</span>
+              <span class="dir-stack">{{ project.isLive ? 'Live App' : project.stage }}</span>
             </div>
           </article>
         }
@@ -138,7 +141,7 @@ export class ProductsPageComponent implements OnInit {
   private readonly route = inject(ActivatedRoute);
   private readonly state = inject(PlatformStateService);
 
-  readonly stageFilters: ('All' | ProjectStage)[] = ['All', 'Production', 'Undergoing', 'Built'];
+  readonly stageFilters: ('All' | ProjectStage)[] = ['All', 'Production', 'In Process', 'Working'];
   readonly kindFilters: ('All Platforms' | ProjectKind)[] = ['All Platforms', 'Web App', 'Mobile App', 'Website'];
 
   readonly selectedStage = signal<'All' | ProjectStage>('All');
@@ -146,8 +149,8 @@ export class ProductsPageComponent implements OnInit {
 
   readonly totalCount = PROJECTS.length;
   readonly productionCount = PROJECTS.filter((p) => p.stage === 'Production').length;
-  readonly undergoingCount = PROJECTS.filter((p) => p.stage === 'Undergoing').length;
-  readonly builtCount = PROJECTS.filter((p) => p.stage === 'Built').length;
+  readonly inProcessCount = PROJECTS.filter((p) => p.stage === 'In Process').length;
+  readonly workingCount = PROJECTS.filter((p) => p.stage === 'Working').length;
 
   readonly filteredProjects = computed(() => {
     const stage = this.selectedStage();
@@ -161,7 +164,7 @@ export class ProductsPageComponent implements OnInit {
 
   ngOnInit(): void {
     const stageParam = this.route.snapshot.queryParamMap.get('stage');
-    if (stageParam === 'Production' || stageParam === 'Undergoing' || stageParam === 'Built') {
+    if (stageParam === 'Production' || stageParam === 'In Process' || stageParam === 'Working') {
       this.selectedStage.set(stageParam);
     }
   }

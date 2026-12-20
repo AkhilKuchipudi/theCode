@@ -63,12 +63,33 @@ import { WavyWordmarkComponent } from '../wavy-wordmark/wavy-wordmark.component'
             </span>
             <a routerLink="/about">Studio</a>
             <a routerLink="/services">Engineering</a>
-            <a routerLink="/contact">Inquiries</a>
+            <a routerLink="/status">Status</a>
+            <a routerLink="/privacy">Privacy Policy</a>
+            <a routerLink="/terms">Terms of Service</a>
           </div>
-          <div>&copy; 2026 <app-wavy-wordmark size="inline" />. Reliable Software Engineering.</div>
+          <div class="footer-legal-right">
+            <span>&copy; 2026 <app-wavy-wordmark size="inline" />. Reliable Software Engineering.</span>
+            <button
+              type="button"
+              class="footer-top-btn"
+              (click)="scrollToTop()"
+              aria-label="Scroll back to top"
+              title="Back to top"
+            >
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 19V5m-6 6l6-6 6 6" />
+              </svg>
+            </button>
+          </div>
         </div>
       </div>
     </footer>
   `
 })
-export class FooterComponent { }
+export class FooterComponent {
+  scrollToTop(): void {
+    if (typeof window !== 'undefined' && typeof window.scrollTo === 'function') {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+  }
+}
