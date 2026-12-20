@@ -1,0 +1,295 @@
+<div id="top" class="hero-particle-zone">
+  <app-particle-canvas />
+
+  <!-- Hero Demo Section -->
+  <section id="hero" class="hero-section">
+    <div class="container hero-content">
+      <div class="hero-eyebrow">
+        <span class="eyebrow-dot"></span>
+        <span>Parent Software Studio &bull; Open Client Engineering</span>
+      </div>
+
+      <h1 class="hero-title">
+        We build products &amp; ship<br />open client projects.
+      </h1>
+
+      <p class="hero-subtitle">
+        <app-wavy-wordmark size="inline" /> operates {{ totalCount }} apps across
+        production, active iteration, and completed builds&mdash;and partners with teams to engineer custom software.
+      </p>
+
+      <div class="hero-ctas">
+        <a routerLink="/contact" class="btn-primary cta-lg">Start an Open Project</a>
+        <a routerLink="/products" class="btn-dark cta-lg">Explore Our Products</a>
+      </div>
+    </div>
+
+    <!-- Redesigned Kinetic Architecture Hero Card -->
+    <div class="container hero-kinetic-wrap">
+      <div class="hero-kinetic-card"
+        [style.transform]="'perspective(1200px) rotateX(' + cardTiltX() + 'deg) rotateY(' + cardTiltY() + 'deg)'"
+        (mousemove)="onHeroCardMove($event)" (mouseleave)="resetHeroCardTilt()">
+        <div class="kinetic-glow" aria-hidden="true"></div>
+        <div class="kinetic-grid-bg" aria-hidden="true"></div>
+
+        <div class="kinetic-topbar">
+          <div class="kinetic-live-pill">
+            <span class="beacon-dot"></span>
+            <span><app-wavy-wordmark size="inline" /> Studio Architecture &bull; Live Pipeline</span>
+          </div>
+
+          <div class="kinetic-tabs" role="tablist" aria-label="Architecture showcase">
+            @for (tab of stageTabs; track tab.id; let idx = $index) {
+            <button type="button" role="tab" class="kinetic-tab" [class.active]="activeStageIdx() === idx"
+              (click)="activeStageIdx.set(idx)">
+              {{ tab.label }}
+            </button>
+            }
+          </div>
+        </div>
+
+        <div class="kinetic-body">
+          <!-- Left Kinetic Core & Live Lifecycle Telemetry -->
+          <div class="orbit-core-box">
+            <div class="orbit-rig" aria-hidden="true">
+              <div class="orbit-ring-a"></div>
+              <div class="orbit-ring-b"></div>
+              <div class="orbit-center-logo">
+              </div>
+            </div>
+
+            <div class="lifecycle-mini-grid">
+              <a routerLink="/products" [queryParams]="{ stage: 'Production' }" class="lc-tile">
+                <span class="lc-val">{{ productionCount }}</span>
+                <span class="lc-lbl">Production</span>
+              </a>
+              <a routerLink="/products" [queryParams]="{ stage: 'Undergoing' }" class="lc-tile">
+                <span class="lc-val">{{ undergoingCount }}</span>
+                <span class="lc-lbl">Undergoing</span>
+              </a>
+              <a routerLink="/products" [queryParams]="{ stage: 'Built' }" class="lc-tile">
+                <span class="lc-val">{{ builtCount }}</span>
+                <span class="lc-lbl">Built</span>
+              </a>
+            </div>
+          </div>
+
+          <!-- Right Animated Capability Pipeline & Sample Products -->
+          <div class="kinetic-detail">
+            @for (tab of [activeStage()]; track tab.id) {
+            <span class="kinetic-cat">{{ tab.eyebrow }}</span>
+            <h2 class="kinetic-headline">{{ tab.headline }}</h2>
+
+            <div class="pipeline-beam" aria-hidden="true"></div>
+
+            <div class="kinetic-tech-row">
+              @for (tech of tab.stack; track tech) {
+              <span class="kinetic-tech-chip">{{ tech }}</span>
+              }
+            </div>
+
+            <div class="kinetic-project-row">
+              @for (item of stageProjects(); track item.id) {
+              <button type="button" class="kinetic-proj-card" (click)="openProject(item)">
+                <span class="app-icon-chip app-icon-sm">
+                  <img [src]="item.icon" [alt]="item.name" />
+                </span>
+                <span>
+                  <div class="kinetic-proj-name">{{ item.name }}</div>
+                  <div class="kinetic-proj-stage">{{ item.stage }} &bull; {{ item.kind }}</div>
+                </span>
+              </button>
+              }
+            </div>
+            }
+          </div>
+        </div>
+
+        <div class="kinetic-footer-bar">
+          <span class="kinetic-foot-note">Click any product to inspect, or browse the full portfolio lifecycle</span>
+          <div class="kinetic-controls">
+            <a routerLink="/services" class="kinetic-tab">Services &rarr;</a>
+            <button type="button" class="playback-btn" (click)="togglePlayback()"
+              [attr.aria-label]="isPlaying() ? 'Pause cycle' : 'Play cycle'">
+              @if (isPlaying()) {
+              <svg viewBox="0 0 24 24" fill="currentColor">
+                <path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z" />
+              </svg>
+              } @else {
+              <svg viewBox="0 0 24 24" fill="currentColor">
+                <path d="M8 5v14l11-7z" />
+              </svg>
+              }
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- App Icon Wavy Belt Inside the Hero Dot Field -->
+  <section id="orbit-belt" class="orbit-strip-section reveal">
+    <div class="container">
+      <div class="orbit-belt-viewport" aria-label="Apps under theCode">
+        <div class="orbit-belt-track">
+          @for (pass of beltPasses; track pass) {
+            <div class="orbit-belt-group" [attr.aria-hidden]="pass === 'b' ? 'true' : null">
+              @for (app of orbitProjects; track app.id; let idx = $index) {
+                @let tileKey = pass + '-' + app.id;
+                <div class="orbit-slot" [style.--idx]="idx">
+                  <button
+                    type="button"
+                    class="orbit-tile"
+                    [class.is-blasting]="blastingKey() === tileKey"
+                    (mouseenter)="hoveredOrbitKey.set(tileKey)"
+                    (mouseleave)="hoveredOrbitKey.set(null)"
+                    (click)="onOrbitClick($event, app, tileKey)"
+                    [attr.aria-label]="app.name"
+                  >
+                    <img [src]="app.icon" [alt]="app.name" class="orbit-img" />
+                    @if (hoveredOrbitKey() === tileKey) {
+                      <span class="orbit-tooltip">{{ app.name }}</span>
+                    }
+                  </button>
+                </div>
+              }
+            </div>
+          }
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- Demo Preview: Engineering Strengths -->
+<section class="section-block reveal">
+  <div class="container">
+    <div class="section-head">
+      <div>
+        <span class="kicker">SERVICES PREVIEW</span>
+        <h2 class="section-title">Core engineering strengths</h2>
+      </div>
+      <a routerLink="/services" class="btn-secondary">Explore Services &rarr;</a>
+    </div>
+
+    <div class="stack-grid">
+      @for (group of techStrengths; track group.category) {
+      <div class="stack-card">
+        <h3 class="stack-cat">{{ group.category }}</h3>
+        <p class="stack-summary">{{ group.summary }}</p>
+        <div class="stack-pills">
+          @for (item of group.items; track item) {
+          <span class="stack-pill">{{ item }}</span>
+          }
+        </div>
+      </div>
+      }
+    </div>
+  </div>
+</section>
+
+<!-- Demo Preview: Portfolio by Production / Undergoing / Built -->
+<section class="section-block reveal">
+  <div class="container">
+    <div class="section-head">
+      <div>
+        <span class="kicker">OUR PRODUCTS</span>
+        <h2 class="section-title">Production, undergoing &amp; built</h2>
+      </div>
+
+      <div class="filter-bar">
+        @for (s of demoStages; track s) {
+        <button type="button" class="preset-chip" [class.active]="selectedStage() === s" (click)="selectedStage.set(s)">
+          {{ s }}
+        </button>
+        }
+        <a routerLink="/products" class="preset-chip">All {{ totalCount }} &rarr;</a>
+      </div>
+    </div>
+
+    <div class="directory-grid">
+      @for (project of demoProjects(); track project.id) {
+      <article class="work-card" (click)="openProject(project)">
+        <div class="work-top">
+          <div class="work-icon-box">
+            <img [src]="project.icon" [alt]="project.name" />
+          </div>
+          <div class="work-badges">
+            <span class="dir-kind">{{ project.kind }}</span>
+            <span class="stage-pill" [class.stage-pill--production]="project.stage === 'Production'"
+              [class.stage-pill--undergoing]="project.stage === 'Undergoing'"
+              [class.stage-pill--built]="project.stage === 'Built'">
+              {{ project.stage }}
+            </span>
+          </div>
+        </div>
+
+        <h3 class="work-name">{{ project.name }}</h3>
+        <p class="work-tagline">{{ project.tagline }}</p>
+
+        <div class="work-stack">
+          @for (tech of project.stack.slice(0, 3); track tech) {
+          <span class="work-tech-tag">{{ tech }}</span>
+          }
+        </div>
+
+        <div class="dir-foot">
+          @if (project.hasLiveUrl) {
+          <a [href]="project.url" target="_blank" rel="noopener noreferrer" class="chapter-visit"
+            (click)="$event.stopPropagation()">
+            Visit live &nearr;
+          </a>
+          } @else {
+          <span class="dir-link">Inspect &rarr;</span>
+          }
+          <span class="dir-stack">Details</span>
+        </div>
+      </article>
+      }
+    </div>
+  </div>
+</section>
+
+<!-- Demo Preview: Company & Client Collaboration -->
+<section class="section-block reveal">
+  <div class="container split-grid">
+    <div class="split-zone">
+      <span class="kicker">ABOUT US</span>
+      <h2 class="split-heading">A parent company built by engineers.</h2>
+      <p class="split-copy">
+        Learn how we structure our unified codebase to operate internal products and launch client projects faster.
+      </p>
+      <a routerLink="/about" class="btn-dark">About <app-wavy-wordmark size="inline" /> &rarr;</a>
+    </div>
+
+    <div class="split-zone">
+      <span class="kicker">CONTACT US</span>
+      <h2 class="split-heading">Have an open project ready to build?</h2>
+      <p class="split-copy">
+        Share your requirements across web, mobile, Spring Boot, or AWS and get an architecture plan directly from our
+        team.
+      </p>
+      <a routerLink="/contact" class="btn-primary">Contact Our Team &rarr;</a>
+    </div>
+  </div>
+</section>
+
+<!-- Dark Vortex Section -->
+<section id="download" class="download-section">
+  <app-dark-vortex-canvas />
+  <div class="container download-inner">
+    <div class="download-copy reveal">
+      <h2 class="download-heading">
+        <span>Build your next<br />product with</span>
+        <span class="typing-caret" aria-hidden="true"></span>
+      </h2>
+      <p class="download-sub">
+        AWS &bull; MongoDB &bull; Supabase &bull; Firebase &bull; Angular &bull; React &bull; Spring Boot
+      </p>
+      <div class="download-ctas">
+        <a routerLink="/contact" class="btn-white dl-btn">Start an Open Project</a>
+        <a routerLink="/products" class="btn-glass dl-btn">Browse All {{ totalCount }} Products</a>
+      </div>
+    </div>
+  </div>
+</section>
