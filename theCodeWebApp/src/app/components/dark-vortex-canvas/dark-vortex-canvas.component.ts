@@ -12,7 +12,7 @@ interface VortexStar {
   radius: number;
   speed: number;
   size: number;
-  color: string;
+  variant: number;
 }
 
 @Component({
@@ -82,9 +82,9 @@ export class DarkVortexCanvasComponent implements AfterViewInit, OnDestroy {
         this.stars.push({
           angle: Math.random() * Math.PI * 2,
           radius: 0.08 + Math.random() * 0.95,
-          speed: 0.002 + Math.random() * 0.006,
-          size: 1.4 + Math.random() * 2.4,
-          color: i % 4 === 0 ? '#60A5FA' : i % 3 === 0 ? '#818CF8' : '#2563EB'
+          speed: 0.0014 + Math.random() * 0.0034,
+          size: 1.6 + Math.random() * 2.4,
+          variant: i % 4 === 0 ? 0 : i % 3 === 0 ? 1 : 2
         });
       }
 
@@ -170,6 +170,13 @@ export class DarkVortexCanvasComponent implements AfterViewInit, OnDestroy {
     const cy = this.height * 0.5 + this.offsetY;
     const maxR = Math.max(this.width, this.height) * 0.72;
 
+    const isDark =
+      typeof document !== 'undefined' && document.documentElement.getAttribute('data-theme') === 'dark';
+    const palette = isDark
+      ? ['#60A5FA', '#818CF8', '#2563EB']
+      : ['#0057FF', '#4F46E5', '#1D4ED8'];
+    const alphaScale = isDark ? 0.92 : 0.88;
+
     for (let i = 0; i < this.stars.length; i++) {
       const s = this.stars[i];
       s.radius += s.speed * frameScale;
@@ -187,8 +194,8 @@ export class DarkVortexCanvasComponent implements AfterViewInit, OnDestroy {
       ctx.save();
       ctx.translate(x, y);
       ctx.rotate(s.angle);
-      ctx.globalAlpha = Math.sin(Math.min(1, s.radius) * Math.PI) * 0.9;
-      ctx.fillStyle = s.color;
+      ctx.globalAlpha = Math.sin(Math.min(1, s.radius) * Math.PI) * alphaScale;
+      ctx.fillStyle = palette[s.variant];
       ctx.beginPath();
       ctx.roundRect(-len * 0.5, -s.size * 0.45, len, s.size * 0.9, 2);
       ctx.fill();

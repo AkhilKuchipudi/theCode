@@ -150,7 +150,7 @@ const GERSTNER_SPECTRUM: GerstnerWave[] = [
         <div class="scene-topbar">
           <div class="scene-time-pill">
             <span class="beacon-dot"></span>
-            <span>{{ activeSky() === 'night' ? 'Night Watch' : 'Daylight Watch' }} &bull; {{ localTimeLabel() }}</span>
+            <span>{{ code }} &bull; {{ activeSky() === 'night' ? 'Night Watch' : 'Daylight Watch' }} &bull; {{ localTimeLabel() }}</span>
           </div>
 
           <button type="button" class="scene-mode-btn" (click)="togglePreviewMode()">
@@ -162,18 +162,11 @@ const GERSTNER_SPECTRUM: GerstnerWave[] = [
           </button>
         </div>
 
-        <div class="scene-copy">
-          <span class="scene-code">{{ code }}</span>
-          <h1 class="scene-title">{{ title }}</h1>
-          <p class="scene-desc">{{ description }}</p>
-
-          <div class="scene-actions">
-            <ng-content />
-            @if (showHomeLink) {
-              <a routerLink="/" class="scene-home-link">Back to Harbor (Home) &rarr;</a>
-            }
-          </div>
-        </div>
+        @if (showHomeLink) {
+          <a routerLink="/" class="scene-stone-btn" [attr.aria-label]="title + ' — Back to Harbor'">
+            Back to Harbor &rarr;
+          </a>
+        }
       </div>
     </main>
   `
@@ -219,6 +212,8 @@ export class LighthouseSceneComponent implements OnInit, AfterViewInit, OnDestro
   private boatPitchVel = 0;
   private boatSurge = 0;
   private boatSurgeVel = 0;
+  private boatRoamX = 0;
+  private boatRoamInit = false;
   private boatHeel = 0;
   private prevPitchVel = 0;
   private prevSurgeVel = 0;
@@ -809,11 +804,23 @@ export class LighthouseSceneComponent implements OnInit, AfterViewInit, OnDestro
     // Mid ocean waves behind the vessel (layers 10..15)
     this.drawOceanBandLayers(ctx, w, h, horizonY, skySrcX, lhX, activeLeftProj, lhHit, isNight, isGoldenHour, t, 10, 15, 22);
 
-    // 5. Coupled Real-World Hydrodynamics & Classic Wooden Gaff Ketch
+    // 5. Coupled Real-World Hydrodynamics & Classic Wooden Gaff Sloop roaming continuously forward
     const boatScale = Math.min(1.22, Math.max(0.72, Math.min(w / 1060, h / 670)));
-    const boatAnchorX = w >= 1024 ? w * 0.535 : w * 0.5;
-    const boatDepth = 0.62;
-    const boatBaseY = horizonY + (h - horizonY) * 0.48;
+    if (!this.boatRoamInit) {
+      this.boatRoamX = w * 0.42;
+      this.boatRoamInit = true;
+    }
+    const roamSpeed = (26 + Math.sin(t * 0.32) * 7 + (windGust - 0.65) * 12) * boatScale;
+    this.boatRoamX += roamSpeed * dt;
+    const offscreenMargin = 220 * boatScale;
+    if (this.boatRoamX > w + offscreenMargin) {
+      this.boatRoamX = -offscreenMargin;
+    }
+    const boatAnchorX = this.boatRoamX;
+    const facingDir = 1;
+
+    const boatDepth = 0.62 + Math.sin(t * 0.21) * 0.04;
+    const boatBaseY = horizonY + (h - horizonY) * (0.48 + Math.sin(t * 0.21) * 0.035);
     const { waveVyBow, crestBow, hullDip } = this.stepBoatPhysics(
       boatAnchorX,
       boatBaseY,
@@ -826,8 +833,8 @@ export class LighthouseSceneComponent implements OnInit, AfterViewInit, OnDestro
     const liveBoatX = boatAnchorX + this.boatSurge;
 
     // Physical bow-impact spray & wind-blown salt mist
-    const bowWorldX = liveBoatX + Math.cos(this.boatPitch) * 76 * boatScale;
-    const bowWorldY = this.boatY + Math.sin(this.boatPitch) * 76 * boatScale;
+    const bowWorldX = liveBoatX + facingDir * Math.cos(this.boatPitch) * 76 * boatScale;
+    const bowWorldY = this.boatY + facingDir * Math.sin(this.boatPitch) * 76 * boatScale;
     const entrySpeed = this.boatVy - waveVyBow;
     this.bowSprayTimer += dt;
     if ((entrySpeed > 4 || hullDip > 2.5 || crestBow > 0.65) && this.bowSprayTimer >= 0.045) {
@@ -838,7 +845,7 @@ export class LighthouseSceneComponent implements OnInit, AfterViewInit, OnDestro
         this.sprays.push({
           x: bowWorldX + (Math.random() - 0.5) * 6 * boatScale,
           y: bowWorldY + (Math.random() * 4 - 2) * boatScale,
-          vx: (isMist ? -38 - Math.random() * 34 : -22 - Math.random() * 52) * boatScale,
+          vx: -facingDir * (isMist ? 38 + Math.random() * 34 : 22 + Math.random() * 52) * boatScale,
           vy: (isMist ? -16 - Math.random() * 18 : -26 - Math.random() * 44 - Math.max(0, entrySpeed * 0.6)) * boatScale,
           life: 0,
           maxLife: isMist ? 0.9 + Math.random() * 0.6 : 0.45 + Math.random() * 0.45,
@@ -853,12 +860,12 @@ export class LighthouseSceneComponent implements OnInit, AfterViewInit, OnDestro
     this.wakeSpawnTimer += dt;
     if (this.wakeSpawnTimer >= 0.055) {
       this.wakeSpawnTimer = 0;
-      const sternX = liveBoatX - 74 * boatScale;
+      const sternX = liveBoatX - facingDir * 74 * boatScale;
       const spreadSign = Math.random() > 0.5 ? 1 : -1;
       this.wakePatches.push({
         x: sternX + (Math.random() - 0.5) * 6 * boatScale,
         yOffset: spreadSign * (2 + Math.random() * 4) * boatScale,
-        vx: -46 - Math.random() * 16,
+        vx: -facingDir * (46 + Math.random() * 16),
         spreadRate: spreadSign * (7 + Math.random() * 5.5),
         radius: (4.5 + Math.random() * 4.5) * boatScale,
         life: 0,
@@ -925,7 +932,7 @@ export class LighthouseSceneComponent implements OnInit, AfterViewInit, OnDestro
     ctx.fill();
 
     // Curling bow mustache whitewater & hull waterline foam hugging the live wave cutwater
-    this.drawCutwaterFoamAndSpray(ctx, liveBoatX, boatBaseY, boatDepth, boatScale, lhHit, isNight, t, dt);
+    this.drawCutwaterFoamAndSpray(ctx, liveBoatX, boatBaseY, boatDepth, boatScale, facingDir, lhHit, isNight, t, dt);
 
     // Foreground wave swells overlapping in front of the boat (layers 15..22)
     this.drawOceanBandLayers(ctx, w, h, horizonY, skySrcX, lhX, activeLeftProj, lhHit, isNight, isGoldenHour, t, 15, 22, 22);
@@ -1999,21 +2006,29 @@ export class LighthouseSceneComponent implements OnInit, AfterViewInit, OnDestro
     boatBaseY: number,
     depth: number,
     scale: number,
+    facingDir: number,
     lhHit: number,
     isNight: boolean,
     t: number,
     dt: number
   ): void {
     // Thin white boiling bow mustache hugging the clipper stem entry into the live wave
-    const entryX = bx + 72 * scale;
+    const entryX = bx + facingDir * 72 * scale;
     const entryY = this.sampleSurfaceY(entryX, boatBaseY, depth, t, 1.05);
-    const bowWash = ctx.createRadialGradient(entryX - 4 * scale, entryY + 1, 2, entryX - 8 * scale, entryY + 2, 26 * scale);
+    const bowWash = ctx.createRadialGradient(
+      entryX - facingDir * 4 * scale,
+      entryY + 1,
+      2,
+      entryX - facingDir * 8 * scale,
+      entryY + 2,
+      26 * scale
+    );
     bowWash.addColorStop(0, isNight ? `rgba(235, 245, 255, ${(0.55 + lhHit * 0.25).toFixed(2)})` : 'rgba(255, 255, 255, 0.84)');
     bowWash.addColorStop(0.42, isNight ? 'rgba(180, 212, 244, 0.24)' : 'rgba(255, 255, 255, 0.42)');
     bowWash.addColorStop(1, 'rgba(255, 255, 255, 0)');
     ctx.fillStyle = bowWash;
     ctx.beginPath();
-    ctx.ellipse(entryX - 8 * scale, entryY + 1, 26 * scale, 6.5 * scale, -0.08, 0, Math.PI * 2);
+    ctx.ellipse(entryX - facingDir * 8 * scale, entryY + 1, 26 * scale, 6.5 * scale, facingDir * -0.08, 0, Math.PI * 2);
     ctx.fill();
 
     // Fine white waterline collar tracing directly along the submerged hull flank
@@ -2213,38 +2228,26 @@ export class LighthouseSceneComponent implements OnInit, AfterViewInit, OnDestro
     ctx.save();
     ctx.translate(bx, by);
     ctx.rotate(pitch);
-    // Subtle heel vertical foreshortening for authentic 3D feel under gusts
     ctx.scale(scale, scale * (1 - heel * 0.22));
 
     const billow = (5.5 + windGust * 6.5) + Math.sin(t * 2.5) * 1.6;
     const ropeAlpha = isNight ? 0.36 + lhHit * 0.22 : 0.48;
     const ropeColor = isNight ? `rgba(182, 174, 158, ${ropeAlpha.toFixed(2)})` : `rgba(54, 38, 22, ${ropeAlpha.toFixed(2)})`;
 
-    // Key spar coordinates (graceful historic yacht proportions!)
+    // Key spar coordinates — clean classic single-masted wooden sloop/cutter silhouette
     const mainFootX = 8;
     const mainFootY = -16;
     const mainTopX = -9;
-    const mainTopY = -176;
-    const mainThroatX = 2;
+    const mainTopY = -168;
+    const mainThroatX = 1;
     const mainThroatY = -114;
     const mainPeakX = -46;
-    const mainPeakY = -142;
-    const mainBoomEndX = -56;
+    const mainPeakY = -140;
+    const mainBoomEndX = -58;
     const mainBoomEndY = -33;
 
-    const mizFootX = -58;
-    const mizFootY = -19;
-    const mizTopX = -71;
-    const mizTopY = -114;
-    const mizThroatX = -63;
-    const mizThroatY = -82;
-    const mizPeakX = -94;
-    const mizPeakY = -98;
-    const mizBoomEndX = -104;
-    const mizBoomEndY = -32;
-
-    const bowTipX = 136;
-    const bowTipY = -42;
+    const bowTipX = 132;
+    const bowTipY = -41;
 
     // 1. Varnished spruce bowsprit + dolphin-striker
     ctx.strokeStyle = isNight ? '#4a2b14' : '#8b5225';
@@ -2261,33 +2264,28 @@ export class LighthouseSceneComponent implements OnInit, AfterViewInit, OnDestro
     ctx.lineTo(96, -18); // dolphin-striker
     ctx.stroke();
 
-    // 2. Standing & running rigging (real catenary slack on halyards & bobstay!)
+    // 2. Clean standing & running rigging
     ctx.strokeStyle = ropeColor;
     ctx.lineWidth = 0.85;
-    this.drawCatenaryLine(ctx, mainTopX, mainTopY + 5, bowTipX - 2, bowTipY + 1, 1.5); // outer jibstay
-    this.drawCatenaryLine(ctx, -3, -138, 86, -29, 1.2); // inner forestay
-    this.drawCatenaryLine(ctx, mainTopX, mainTopY + 4, mizTopX, mizTopY + 4, 3.8); // triatic stay
-    this.drawCatenaryLine(ctx, mizTopX, mizTopY + 4, -95, -24, 1.8); // mizzen backstay
+    this.drawCatenaryLine(ctx, mainTopX, mainTopY + 5, bowTipX - 2, bowTipY + 1, 1.5); // jibstay
+    this.drawCatenaryLine(ctx, mainTopX, mainTopY + 6, -86, -24, 1.8); // backstay
     this.drawCatenaryLine(ctx, 76, -8, 96, -18, 1.0); // lower bobstay
     this.drawCatenaryLine(ctx, 96, -18, bowTipX - 4, bowTipY + 2, 1.4); // outer bobstay
-    this.drawCatenaryLine(ctx, mainTopX, mainTopY + 12, mainBoomEndX + 4, mainBoomEndY, 5.2); // catenary topping lift
+    this.drawCatenaryLine(ctx, mainTopX, mainTopY + 12, mainBoomEndX + 4, mainBoomEndY, 4.6); // topping lift
     this.drawCatenaryLine(ctx, mainTopX, mainTopY + 14, mainPeakX + 8, mainPeakY + 3, 2.2); // peak halyard
-    this.drawCatenaryLine(ctx, mizTopX, mizTopY + 8, mizBoomEndX + 4, mizBoomEndY, 3.4); // mizzen topping lift
 
     // Shrouds + horizontal ratline rungs
     ctx.beginPath();
-    ctx.moveTo(-4, -142);
+    ctx.moveTo(-4, -138);
     ctx.lineTo(-14, -17);
-    ctx.moveTo(-4, -142);
+    ctx.moveTo(-4, -138);
     ctx.lineTo(22, -16);
-    ctx.moveTo(mizTopX + 2, mizTopY + 18);
-    ctx.lineTo(-74, -20);
     ctx.stroke();
 
     ctx.lineWidth = 0.55;
-    for (let r = 0; r < 9; r++) {
-      const f = 0.2 + r * 0.088;
-      const ly = -142 + (1 - f) * 125;
+    for (let r = 0; r < 8; r++) {
+      const f = 0.22 + r * 0.095;
+      const ly = -138 + (1 - f) * 121;
       const lx1 = -4 + (-14 - -4) * (1 - f);
       const lx2 = -4 + (22 - -4) * (1 - f);
       ctx.beginPath();
@@ -2296,50 +2294,7 @@ export class LighthouseSceneComponent implements OnInit, AfterViewInit, OnDestro
       ctx.stroke();
     }
 
-    // 3. Stitched billowing canvas sails (draw behind masts/spars so wood spars sit in crisp relief!)
-    // Aft Mizzen Sail
-    this.drawSailPanel(
-      ctx,
-      [
-        [mizThroatX, mizThroatY],
-        [mizPeakX, mizPeakY],
-        [mizBoomEndX, mizBoomEndY],
-        [-60, -34]
-      ],
-      [
-        [(mizThroatX + mizPeakX) * 0.5, (mizThroatY + mizPeakY) * 0.5 - 1.5],
-        [(mizPeakX + mizBoomEndX) * 0.5 - billow * 0.55, (mizPeakY + mizBoomEndY) * 0.5],
-        [-82, -32],
-        [-62, -58]
-      ],
-      4,
-      null,
-      lhHit,
-      isNight,
-      isGoldenHour
-    );
-
-    // Classic Gaff Topsail soaring between mainmast head and gaff peak!
-    this.drawSailPanel(
-      ctx,
-      [
-        [mainTopX + 1, mainTopY + 4],
-        [mainPeakX, mainPeakY],
-        [mainThroatX, mainThroatY]
-      ],
-      [
-        [(mainTopX + mainPeakX) * 0.5 - billow * 0.28, (mainTopY + mainPeakY) * 0.5],
-        [(mainPeakX + mainThroatX) * 0.5, (mainPeakY + mainThroatY) * 0.5 + 1.5],
-        [(mainThroatX + mainTopX) * 0.5, (mainThroatY + mainTopY) * 0.5]
-      ],
-      3,
-      null,
-      lhHit,
-      isNight,
-      isGoldenHour
-    );
-
-    // Main Gaff Mainsail
+    // 3. Decluttered Classic Sails: 1 crisp gaff mainsail + 1 clean forward jib
     this.drawSailPanel(
       ctx,
       [
@@ -2354,45 +2309,25 @@ export class LighthouseSceneComponent implements OnInit, AfterViewInit, OnDestro
         [-25, -33],
         [4, -75]
       ],
-      6,
+      5,
       -54,
       lhHit,
       isNight,
       isGoldenHour
     );
 
-    // Inner Staysail
+    // Single clean forward jib reaching cleanly to the bowsprit tip
     this.drawSailPanel(
       ctx,
       [
-        [-2, -138],
-        [84, -30],
-        [8, -32]
-      ],
-      [
-        [38 + billow * 0.4, -88],
-        [46, -29],
-        [3, -84]
-      ],
-      4,
-      null,
-      lhHit,
-      isNight,
-      isGoldenHour
-    );
-
-    // Outer Flying Jib reaching cleanly down to the bowsprit tip!
-    this.drawSailPanel(
-      ctx,
-      [
-        [mainTopX + 2, mainTopY + 8],
+        [mainTopX + 2, mainTopY + 12],
         [bowTipX - 2, bowTipY + 1],
-        [70, -34]
+        [24, -33]
       ],
       [
-        [72 + billow * 0.55, -112],
-        [102, -37],
-        [32 + billow * 0.25, -98]
+        [68 + billow * 0.45, -108],
+        [78, -36],
+        [6 + billow * 0.22, -96]
       ],
       4,
       null,
@@ -2401,7 +2336,7 @@ export class LighthouseSceneComponent implements OnInit, AfterViewInit, OnDestro
       isGoldenHour
     );
 
-    // 4. Raked Spruce Masts, Spreaders, Booms & Gaffs
+    // 4. Raked Spruce Mast, Spreader, Boom & Gaff
     const drawSpar = (x1: number, y1: number, x2: number, y2: number, thickness: number) => {
       ctx.strokeStyle = isNight ? '#3d220f' : '#744019';
       ctx.lineWidth = thickness;
@@ -2410,7 +2345,6 @@ export class LighthouseSceneComponent implements OnInit, AfterViewInit, OnDestro
       ctx.lineTo(x2, y2);
       ctx.stroke();
 
-      // Subtle moon/lighthouse rim highlight along left/top edge of spar
       ctx.strokeStyle = isNight
         ? `rgba(${Math.round(160 + lhHit * 92)}, ${Math.round(135 + lhHit * 85)}, ${Math.round(108 + lhHit * 30)}, ${(0.25 + lhHit * 0.4).toFixed(2)})`
         : 'rgba(232, 186, 128, 0.48)';
@@ -2421,50 +2355,27 @@ export class LighthouseSceneComponent implements OnInit, AfterViewInit, OnDestro
       ctx.stroke();
     };
 
-    drawSpar(mizFootX, mizFootY, mizTopX, mizTopY, 3.0);
-    drawSpar(mizThroatX, mizThroatY, mizPeakX, mizPeakY, 2.0);
-    drawSpar(-59, -34, mizBoomEndX, mizBoomEndY, 2.4);
-
     drawSpar(mainFootX, mainFootY, mainTopX, mainTopY, 4.4);
-    drawSpar(-13, -138, 9, -138, 1.8); // wooden crosstree spreader
+    drawSpar(-13, -134, 9, -134, 1.8); // wooden crosstree spreader
     drawSpar(mainThroatX, mainThroatY, mainPeakX, mainPeakY, 2.5);
     drawSpar(6, -36, mainBoomEndX, mainBoomEndY, 3.2);
 
-    // Real multi-node cloth pennants fluttering in turbulent sea wind
-    this.drawClothPennant(ctx, this.mainPennantNodes, mainTopX, mainTopY + 1, 28, 6.2, isNight ? '#7f1d1d' : '#b91c1c');
-    this.drawClothPennant(ctx, this.ensignNodes, mizPeakX, mizPeakY + 1, 18, 5.0, isNight ? '#7f1d1d' : '#b91c1c');
-
-    // Brass masthead truck finials
+    // Single subtle masthead pennant + brass truck finial
+    this.drawClothPennant(ctx, this.mainPennantNodes, mainTopX, mainTopY + 1, 22, 5.2, isNight ? '#7f1d1d' : '#b91c1c');
     ctx.fillStyle = isNight ? '#b58b3a' : '#eab654';
     ctx.beginPath();
     ctx.arc(mainTopX, mainTopY - 1.5, 2.0, 0, Math.PI * 2);
-    ctx.arc(mizTopX, mizTopY - 1.2, 1.6, 0, Math.PI * 2);
     ctx.fill();
 
-    // 5. Helmsman silhouette in classic oilskin coat/hat standing clearly in open cockpit forward of mizzen!
-    ctx.fillStyle = isNight ? '#0a0f18' : '#1e293b';
-    ctx.beginPath();
-    ctx.ellipse(-53, -27, 3.2, 7.0, 0.08, 0, Math.PI * 2); // coat torso
-    ctx.fill();
-    ctx.beginPath();
-    ctx.arc(-52.5, -36.2, 2.5, 0, Math.PI * 2); // head
-    ctx.fill();
-    // Classic sou'wester hat brim
-    ctx.beginPath();
-    ctx.moveTo(-57, -37.2);
-    ctx.quadraticCurveTo(-52.5, -40.2, -48, -36.7);
-    ctx.closePath();
-    ctx.fill();
-
-    // Spoked wooden ship's wheel in aft cockpit
+    // 5. Spoked wooden ship's wheel in clean aft cockpit
     ctx.strokeStyle = isNight ? '#6e421e' : '#a8652c';
     ctx.lineWidth = 1.4;
     ctx.beginPath();
-    ctx.arc(-49, -24, 4.8, 0, Math.PI * 2);
-    ctx.moveTo(-53.8, -24);
-    ctx.lineTo(-44.2, -24);
-    ctx.moveTo(-49, -28.8);
-    ctx.lineTo(-49, -19.2);
+    ctx.arc(-52, -24, 4.8, 0, Math.PI * 2);
+    ctx.moveTo(-56.8, -24);
+    ctx.lineTo(-47.2, -24);
+    ctx.moveTo(-52, -28.8);
+    ctx.lineTo(-52, -19.2);
     ctx.stroke();
 
     // 6. Varnished Teak Deckhouse Cabin, Mullioned Skylight & Warm Oil-Lamp Spill

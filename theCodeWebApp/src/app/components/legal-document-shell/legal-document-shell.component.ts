@@ -21,13 +21,13 @@ import { WavyWordmarkComponent } from '../wavy-wordmark/wavy-wordmark.component'
             <span>{{ doc.badgeText }}</span>
           </div>
 
-          <a [routerLink]="doc.otherRoute" class="btn-glass" style="padding: 0.44rem 1.05rem; font-size: 0.8rem;">
+          <a [routerLink]="doc.otherRoute" class="kinetic-tab" style="padding: 0.44rem 1.05rem; font-size: 0.8rem; text-decoration: none;">
             {{ doc.otherLabel }}
           </a>
         </div>
 
         <div class="legal-hero-body">
-          <span class="kicker" style="color: #60a5fa;">{{ doc.kicker }}</span>
+          <span class="kicker" style="color: var(--stage-accent);">{{ doc.kicker }}</span>
           <h1 class="legal-hero-title">
             <app-wavy-wordmark size="inline" /> {{ doc.title }}
           </h1>
